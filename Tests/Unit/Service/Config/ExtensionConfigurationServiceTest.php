@@ -404,6 +404,24 @@ final class ExtensionConfigurationServiceTest extends UnitTestCase
         self::assertTrue($this->subject->get(1, 'show_branding', true));
     }
 
+    /**
+     * Without content_blocker_enabled in KNOWN_KEYS the switch is never read, the content
+     * blocker stays off and iframes keep the markup of version 2.2.
+     */
+    #[Test]
+    public function contentBlockerSwitchIsReadableFromSiteSettings(): void
+    {
+        $siteMock = $this->createSiteMockWithSets([
+            'plugin.tx_cfcookiemanager_cookiefrontend.frontend.content_blocker_enabled' => true,
+        ]);
+
+        $this->siteFinderMock->method('getSiteByRootPageId')
+            ->with(1)
+            ->willReturn($siteMock);
+
+        self::assertTrue($this->subject->get(1, 'content_blocker_enabled'));
+    }
+
     #[Test]
     public function setSkipsWriteWhenValueIsUnchanged(): void
     {

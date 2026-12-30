@@ -123,6 +123,14 @@ All settings
           button. This includes your site's own JavaScript files. Add
           ``data-script-blocking-disabled="true"`` to a tag to exempt it. The setup
           wizard offers it as a checkbox, off by default.
+    *   - ``content_blocker_enabled``
+        - bool
+        - ``false``
+        - :guilabel:`Content blocker`. Holds back iframes (new placeholder), forms with a
+          captcha and markup with ``data-cf-block`` or ``<cf:contentBlock>`` until the visitor
+          agrees. Off keeps the previous iframe placeholder. The setup wizard of a new
+          installation switches it on. Clear all caches after switching. See
+          :ref:`content-blocks`.
     *   - ``allow_data_collection``
         - bool
         - ``false``

@@ -148,6 +148,17 @@ final class InstallController
             }
         }
 
+        // A new installation starts with the content blocker on. Only the setup wizard sends
+        // this, so an installation updated from an earlier version keeps the previous iframe
+        // markup until somebody switches it on.
+        if ($success && ($parsedBody['contentBlocker'] ?? '') === '1') {
+            try {
+                $this->configService->set($storageUid, 'content_blocker_enabled', '1');
+            } catch (\RuntimeException $exception) {
+                $configWarning = 'Configuration Error: ' . $exception->getMessage();
+            }
+        }
+
         $this->persistenceManager->persistAll();
         // Clear persistence session to ensure fresh data is loaded for sync.
         // This is required because raw SQL inserts (MM relations) bypass Extbase's
@@ -267,9 +278,21 @@ final class InstallController
         // Link CF-CookieManager to Required Services
         $this->categoryLinkService->addCookieManagerToRequired($languages, $storageUid);
 
-        $response->getBody()->write(json_encode([
+        // The offline path of the setup wizard: a new installation starts with the content
+        // blocker on, as in installDatasetsAction()
+        $configWarning = null;
+        if ($success && ($request->getParsedBody()['contentBlocker'] ?? '') === '1') {
+            try {
+                $this->configService->set($storageUid, 'content_blocker_enabled', '1');
+            } catch (\RuntimeException $exception) {
+                $configWarning = 'Configuration Error: ' . $exception->getMessage();
+            }
+        }
+
+        $response->getBody()->write(json_encode(array_filter([
             'uploadSuccess' => $success,
-        ], JSON_THROW_ON_ERROR));
+            'warning' => $configWarning,
+        ], static fn(mixed $value): bool => $value !== null), JSON_THROW_ON_ERROR));
 
         return $response;
     }

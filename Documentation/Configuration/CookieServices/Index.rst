@@ -44,8 +44,14 @@ The iframe manager is responsible for blocking third-party content.
 
 In the field,   :guilabel:`iframe_notice` text is stored that the user sees when the content is blocked.
 
--  :guilabel:`iframe_load_btn` Loads the Content of current Div
--  :guilabel:`iframe_load_all_btn` Loads all Content from same Service on same site
+-  :guilabel:`iframe_load_btn` Text of the load button
+-  :guilabel:`iframe_load_all_btn` Text of the second button of the previous placeholder (content
+   blocker off)
+
+Since 2.3.0 every load button is consent for this one service, stored like a choice in the
+banner. Without an earlier choice it is the visitor's first choice and closes the banner.
+Every frame of the service on the page loads, its opt-in code runs, and the content stays
+loaded on the next page view until the visitor withdraws it in the cookie settings.
 
 
 Since version 1.7.0, the Iframe Manager includes a thumbnail feature that displays a placeholder image for blocked iframe content until the user consents to the service.
@@ -126,6 +132,99 @@ This function extracts the video ID from the embed URL, queries the Vimeo API, a
 
    The ``callback`` pattern enables asynchronous operations like API calls. The Iframe Manager waits for your ``callback()`` invocation before displaying the thumbnail.
 
+
+.. _iframe-placeholder:
+
+Placeholder of a blocked iframe
+-------------------------------
+
+With the site setting :guilabel:`Content blocker` (``content_blocker_enabled``) an iframe of
+a service stays in the page, hidden and without ``src`` until the visitor agrees. The setup
+wizard of a new installation switches it on, an updated installation keeps the previous
+placeholder until it is switched on. Clear all caches after switching.
+
+.. code-block:: html
+
+   <iframe data-cf-block="iframe" data-service="youtube" hidden data-cf-src="https://www.youtube.com/embed/..." width="560" height="315" title="..."></iframe>
+
+:file:`iframemanager.js` puts a placeholder in front of it (``.cf-ph``) with the service
+name, its :guilabel:`iframe_notice`, a withdrawal hint, the :guilabel:`iframe_load_btn`
+and "Details", which opens the cookie settings at the service. "Load" is consent for this
+one service, stored like a choice in the banner, and closes the banner if the visitor has
+not chosen yet. Withdrawing the service in the settings blocks the iframe again in place and
+brings the placeholder back, without reloading the page. The generic
+texts (load button without a text of its own, "Details", withdrawal hint) are fields of
+the Frontend Settings and come with the update check.
+
+With :guilabel:`force_consent` on, the banner covers the page until the first choice, so
+"Load" can be used only after it.
+
+Style the placeholder through ``.cf-ph`` and its children (``.cf-ph__title``,
+``.cf-ph__notice``, ``.cf-ph__withdrawal``, ``.cf-ph__load``, ``.cf-ph__details``). The
+rules for ``div[data-service]`` below apply only to the old markup
+``<div data-service data-id>``, which still works when written by hand.
+
+
+.. _content-blocks:
+
+Content blocks
+--------------
+
+With :guilabel:`Content blocker` on, the extension holds back more than iframes. Nothing has
+to be set per content element.
+
+**Forms with a captcha** (reCAPTCHA, also with evoweb/recaptcha or powermail) are held back
+as a whole until the visitor agrees to the captcha service, a placeholder offers "Load". A
+form with ``data-script-blocking-disabled="true"`` stays as it is.
+
+**Your own markup** waits for a service with two attributes:
+
+.. code-block:: html
+
+   <div data-cf-block="content" data-service="googlemaps">
+      <iframe src="https://www.google.com/maps/embed?..."></iframe>
+   </div>
+
+or with the ViewHelper (namespace ``cf`` is global):
+
+.. code-block:: html
+
+   <cf:contentBlock service="googlemaps">...</cf:contentBlock>
+
+Inside such a block, ``src`` and ``srcset`` of iframes and images, the ``srcset`` of picture
+sources and the ``href`` of stylesheets and resource hints are held back, and scripts become
+``type="text/plain"``. Not held back: video and audio, ``embed``, ``object``, a ``poster``,
+``srcdoc`` and ``url()`` in styles. Keep these out of a block.
+
+A service the banner does not know stays blocked without placeholder and is logged. A service
+in a required category, or a read-only service, is delivered unblocked. The ViewHelper
+renders a ``div``, set another element with ``tag="section"``.
+
+Withdrawing consent for a released block reloads the page, because what its scripts built
+keeps running. A withdrawn iframe is blocked again in place. Tiny or hidden iframes (tracking
+frames) are blocked without placeholder.
+
+Keep the content visible while it waits (TYPO3 addition)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+By default a block is hidden. With ``data-cf-blocked-class`` it stays visible and carries the
+given classes instead, until the visitor agrees, for example to show a note or to grey out
+the submit button. Everything inside stays held back all the same, the placeholder with
+"Load" is shown in front of it.
+
+.. code-block:: html
+
+   <form data-cf-blocked-class="consent-pending" ...> ... </form>
+   <div data-cf-block="content" data-service="googlerecaptcha" data-cf-blocked-class="consent-pending"> ... </div>
+   <cf:contentBlock service="googlerecaptcha" blockedClass="consent-pending"> ... </cf:contentBlock>
+
+.. code-block:: css
+
+   .consent-note { display: none; }
+   .consent-pending .consent-note { display: block; }
+   .consent-pending button[type="submit"] { opacity: .4; pointer-events: none; }
+
+On a form found automatically, put the attribute on the ``<form>`` itself.
 
 Advanced Iframe Styling (Boostrap Package or Text-Media)
 ---------------------

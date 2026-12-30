@@ -48,6 +48,12 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 })();
 
+// The global Fluid namespace cf (<cf:contentBlock>). TYPO3 14.1 and later read
+// Configuration/Fluid/Namespaces.php and deprecate this array, 13.4 and 14.0 only know this.
+if (version_compare(GeneralUtility::makeInstance(Typo3Version::class)->getVersion(), '14.1.0', '<')) {
+    $GLOBALS['TYPO3_CONF_VARS']['SYS']['fluid']['namespaces']['cf'][] = 'CodingFreaks\\CfCookiemanager\\ViewHelpers';
+}
+
 /* Refactored MultipleSideBySide Element for Typo3 13 Style Standards */
 $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1287112284] = [
     'nodeName' => 'CfSelectMultipleSideBySide',

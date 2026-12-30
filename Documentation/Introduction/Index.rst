@@ -11,6 +11,7 @@ Key features
 ================
 * Script Blocker / Script Management
 * Lazy Load Iframes and Divs for Thirdparty Content
+* Content blocker: forms with a captcha and your own markup wait for consent
 * Easy custom Implementation
 * Standalone (no external dependencies needed)
 * Support for multi language (Currently 9 Languages Preconfigured per API)
@@ -28,8 +29,12 @@ visitor consents to them. Precisely:
 *   A script or iframe that matches no service loads as usual, unless
     ``script_blocking`` is on. Then it does not load at all, there is no consent button
     for it (see :ref:`extension-settings`).
-*   Inline scripts without ``src`` are never changed. Put such code into the opt-in code
-    of a service.
+*   Inline scripts without ``src`` are not changed. Put such code into the opt-in code of
+    a service. With :guilabel:`Content blocker` on, inline scripts inside a
+    ``data-cf-block`` block wait for consent as well (see :ref:`content-blocks`).
+*   With :guilabel:`Content blocker` on, forms with a captcha and markup with
+    ``data-cf-block`` or ``<cf:contentBlock>`` are held back as a whole until the visitor
+    consents to their service.
 *   Only the HTML that TYPO3 delivers is rewritten. Scripts that other JavaScript adds to
     the page later are not.
 *   With the Thumbnail API on, your server requests a preview image of a blocked iframe

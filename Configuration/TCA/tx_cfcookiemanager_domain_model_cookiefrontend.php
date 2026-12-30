@@ -47,7 +47,7 @@ return [
         '1' => [
             'showitem' => '
                 --div--;LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookiefrontend.tab.consentModal, --palette--;;consentModal,
-                --div--;LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookiefrontend.tab.settingsModal, --palette--;;settingsModal,
+                --div--;LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookiefrontend.tab.settingsModal, --palette--;;settingsModal, --palette--;LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookiefrontend.palette.contentBlocker;contentBlocker,
                 --div--;LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookiefrontend.tab.customize, --palette--;;customize,
                 --div--;LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookiefrontend.tab.global, --palette--;;global,
                 --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:language, sys_language_uid, l10n_parent, l10n_diffsource,
@@ -61,6 +61,9 @@ return [
         ],
         'settingsModal' => [
             'showitem' => 'title_settings, save_btn_settings, --linebreak--, accept_all_btn_settings, reject_all_btn_settings, --linebreak--, close_btn_settings, col1_header_settings, --linebreak--, col2_header_settings, col3_header_settings, --linebreak--, blocks_title, --linebreak--, blocks_description, --linebreak--, position_settings, layout_settings, transition_settings',
+        ],
+        'contentBlocker' => [
+            'showitem' => 'content_blocker_load_btn, content_blocker_details, --linebreak--, content_blocker_withdrawal',
         ],
         'customize' => [
             'showitem' => 'custombutton, in_line_execution, --linebreak--, custom_button_html',
@@ -406,6 +409,42 @@ return [
                 'cols' => 40,
                 'rows' => 15,
                 'eval' => 'trim',
+            ],
+        ],
+        'content_blocker_load_btn' => [
+            'exclude' => true,
+            'label' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_load_btn',
+            'description' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_load_btn.description',
+            'config' => [
+                'type' => 'input',
+                'size' => 30,
+                'max' => 255,
+                'eval' => 'trim',
+                'default' => ''
+            ],
+        ],
+        'content_blocker_details' => [
+            'exclude' => true,
+            'label' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_details',
+            'description' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_details.description',
+            'config' => [
+                'type' => 'input',
+                'size' => 30,
+                'max' => 255,
+                'eval' => 'trim',
+                'default' => ''
+            ],
+        ],
+        'content_blocker_withdrawal' => [
+            'exclude' => true,
+            'label' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_withdrawal',
+            'description' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_withdrawal.description',
+            'config' => [
+                'type' => 'input',
+                'size' => 50,
+                'max' => 255,
+                'eval' => 'trim',
+                'default' => ''
             ],
         ],
         'custombutton' => [

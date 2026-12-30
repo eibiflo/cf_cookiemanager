@@ -57,6 +57,28 @@ final class FieldMappingServiceTest extends UnitTestCase
         self::assertArrayHasKey('dsgvoLink', $mapping);
     }
 
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function contentBlockerTextProvider(): array
+    {
+        return [
+            'load button' => ['contentBlockerLoadBtn', 'content_blocker_load_btn'],
+            'details' => ['contentBlockerDetails', 'content_blocker_details'],
+            'withdrawal hint' => ['contentBlockerWithdrawal', 'content_blocker_withdrawal'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('contentBlockerTextProvider')]
+    public function contentBlockerTextsAreMappedFromTheFrontendsEndpointWithNullAsEmpty(string $localField, string $apiField): void
+    {
+        $mapping = $this->service->getFieldMapping('frontends');
+
+        self::assertSame(['special' => 'null-or-empty', 'mapping' => $apiField], $mapping[$localField] ?? null);
+        self::assertSame($apiField, $this->service->camelToSnake($localField));
+    }
+
     #[Test]
     public function preConsentCodeIsMappedFromTheApiWithLineBreakNormalization(): void
     {

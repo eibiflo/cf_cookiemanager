@@ -670,12 +670,17 @@
                         createIframe(video, service);
                     }
 
+                    /* Both buttons are consent for this one service, stored like a choice in
+                       the banner. The stored choice then releases every frame
+                       of the service through onAccept or onChange (acceptService()). */
                     load_button.addEventListener('click', function () {
                         showVideo();
+                        acceptOneService(serviceName);
                     });
 
                     load_all_button.addEventListener('click', function () {
                         showVideo();
+                        acceptOneService(serviceName);
                         api.acceptService(serviceName);
                     });
 
@@ -795,7 +800,740 @@
         return navigator.language.slice(0, 2).toLowerCase()
     };
 
+    /*
+     * Content blocker, ported from the CodingFreaks banner library
+     * (src/iframemanager/contentblocker.js) and its markup contract:
+     *
+     *   <iframe data-cf-block="iframe" data-service="youtube" hidden data-cf-src="https://..." title="..."></iframe>
+     *
+     * RenderUtility keeps the page's own iframe with every attribute (title, allow, width, height),
+     * only src moves to data-cf-src. A placeholder goes in front of it. Once the visitor consents to
+     * the service, data-cf-src moves back to src and the iframe shows. A tracking frame (a width or
+     * height of at most IFRAME_SILENT_MAX_SIZE, or an inline display:none or visibility:hidden) is
+     * blocked and released the same way, but without placeholder.
+     *
+     *   <img data-cf-block="image" data-service="gravatar" src="data:..." data-cf-src="https://...">
+     *   <div data-cf-block="content" data-service="googlerecaptcha" hidden> ... </div>
+     *
+     * The three block types of the library. "image": data-cf-src and data-cf-srcset move back to
+     * src and srcset, a placeholder only from IMAGE_PLACEHOLDER_MIN_SIZE on both sides. "content"
+     * (written by the middleware around a form with a captcha, by an integrator or by the
+     * ViewHelper cf:contentBlock): the wrapper loses hidden, inner elements get their data-cf-src,
+     * data-cf-srcset, and on a link with a released rel their data-cf-href and
+     * data-cf-imagesrcset. An inner element with a data-service of its own waits for that service.
+     * Scripts inside are type="text/plain" with a data-service, consent.js revives them.
+     *
+     * Only markup that is held back is handled (isHeldBack()): with the site setting
+     * content_blocker_enabled off the middleware leaves data-cf-block markup as written, and
+     * nothing here touches it. The markup alone decides, never a flag of the generated
+     * configuration: that file comes from the page cache and may still carry the state from
+     * before the setting changed, while the middleware already holds the content back.
+     *
+     * TYPO3 addition to the library contract: data-cf-blocked-class="a b" on a content block. The
+     * block is then held back by these classes instead of hidden, its content stays visible (a
+     * note, a greyed out submit button), everything inside stays inert as with hidden. Release
+     * removes the classes, withdrawal sets them again. Because the content stays visible, a form
+     * inside could still be sent (Enter in a text field): guardSubmit() cancels every submit
+     * event inside such a block until the service is released, and only there.
+     *
+     * Order: consent.js calls syncContentBlocks() through onBeforeScripts, after the Consent Mode
+     * update and before it revives the page scripts. A widget script therefore never measures a
+     * hidden wrapper.
+     *
+     * Withdrawal, as in the library: a released iframe or image is blocked again in place, without
+     * reload. A released "content" block reloads the page, because what its scripts built keeps
+     * running: syncContentBlocks() returns true and consent.js reloads after the
+     * choice is saved.
+     *
+     * The click on "Load" is consent for this one service, stored like a choice in the banner
+     * (acceptOneService()). Every text is set as text, never as markup.
+     */
+    var BLOCK_ATTRIBUTE = 'data-cf-block',
+        BLOCK_SELECTOR = '[' + BLOCK_ATTRIBUTE + '][data-service]',
+        SRC_ATTRIBUTE = 'data-cf-src',
+        SRCSET_ATTRIBUTE = 'data-cf-srcset',
+        HREF_ATTRIBUTE = 'data-cf-href',
+        IMAGESRCSET_ATTRIBUTE = 'data-cf-imagesrcset',
+        PLACEHOLDER_ATTRIBUTE = 'data-cf-placeholder',
+        PH_CLASS = 'cf-ph',
+
+        /** The block types of the contract (contentblocker.js of the library). */
+        BLOCK_TYPES = ['iframe', 'image', 'content'],
+
+        /** Largest width or height attribute at which a blocked iframe counts as a tracking frame. */
+        IFRAME_SILENT_MAX_SIZE = 1,
+
+        /**
+         * Smallest width and height in CSS pixels at which a blocked image gets a placeholder,
+         * below it the image stays a silent pixel. Equal to the library.
+         */
+        IMAGE_PLACEHOLDER_MIN_SIZE = 150,
+
+        /** The rel values of a <link data-cf-href> a content block releases, equal to the library. */
+        LINK_RELS = ['stylesheet', 'preload', 'prefetch', 'preconnect', 'dns-prefetch', 'modulepreload'],
+
+        BLOCKED_CLASS_ATTRIBUTE = 'data-cf-blocked-class',
+
+        /**
+         * English fallbacks, identical to DEFAULT_TEXTS of the library. The frontend record of the
+         * language delivers its own (content_blocker_*), an empty value falls back to these.
+         * "{service}" in loadBtn becomes the service name.
+         */
+        DEFAULT_TEXTS = {
+            loadBtn: 'Load {service}',
+            details: 'Details',
+            withdrawal: 'You can withdraw your consent at any time in the cookie settings.'
+        },
+
+        /**
+         * @type {{_el: HTMLElement, _type: string, _service: string, _placeholder: HTMLElement|null, _released: boolean, _blockedSrc: ?string, _blockedClasses: string[], _submitGuard: ?Function, _withPlaceholder: boolean, _id: number}[]}
+         */
+        blocks = [],
+        nextBlockId = 0,
+
+        /** The banner API (initCookieConsent()), handed in by setConsent(). */
+        consentApi = null,
+
+        /** The delivered texts of the current language, see DEFAULT_TEXTS. */
+        blockTexts = {};
+
+    /**
+     * @param {*} value
+     * @returns {string}
+     */
+    function toText(value) {
+        return typeof value === 'string' ? value.trim() : '';
+    }
+
+    /**
+     * Plain text of a value that may carry markup ("<p>...</p>"). A template is inert: nothing in
+     * it loads or runs.
+     *
+     * @param {string} html
+     * @returns {string}
+     */
+    function plainText(html) {
+        if (!html) {
+            return '';
+        }
+        var template = doc.createElement('template');
+        template.innerHTML = html;
+        return template.content.textContent.replace(/\s+/g, ' ').trim();
+    }
+
+    /**
+     * @param {string} tag
+     * @param {string} className
+     * @param {string} [content] set as text
+     * @returns {HTMLElement}
+     */
+    function blockNode(tag, className, content) {
+        var el = createNode(tag);
+        el.className = className;
+        if (content !== undefined) {
+            el.textContent = content;
+        }
+        return el;
+    }
+
+    /**
+     * The texts of the current language, the English default for every key missing or empty.
+     *
+     * @returns {{loadBtn: string, details: string, withdrawal: string}}
+     */
+    function resolveBlockTexts() {
+        var texts = {};
+        for (var key in DEFAULT_TEXTS) {
+            var value = toText(blockTexts[key]);
+            texts[key] = value !== '' ? value : DEFAULT_TEXTS[key];
+        }
+        return texts;
+    }
+
+    /**
+     * The services of the visitor's valid choice, read from the stored cookie, never from the
+     * toggles in the dialog. consent.js hands the cookie in through onBeforeScripts, which it
+     * calls only with a valid choice (on a first choice before it marks the consent as valid).
+     * Without it the banner is asked, and before setConsent() nothing is accepted.
+     *
+     * @param {Object} [cookie] the stored cookie content
+     * @returns {string[]}
+     */
+    function acceptedServices(cookie) {
+        if (cookie && Array.isArray(cookie.categories)) {
+            return cookie.categories;
+        }
+        if (consentApi && typeof consentApi.validConsent === 'function' && consentApi.validConsent()) {
+            return consentApi.get('categories') || [];
+        }
+        return [];
+    }
+
+    /**
+     * Whether a blocked iframe is a tracking frame that stays without placeholder.
+     *
+     * @param {HTMLElement} el
+     * @returns {boolean}
+     */
+    function iframeIsSilent(el) {
+        var tiny = ['width', 'height'].some(function (name) {
+            var value = el.getAttribute(name);
+            return value !== null && value.trim() !== '' && parseFloat(value) <= IFRAME_SILENT_MAX_SIZE;
+        });
+        return tiny || el.style.display === 'none' || el.style.visibility === 'hidden';
+    }
+
+    /**
+     * Width and height of a blocked image: attributes first, the rendered box otherwise.
+     *
+     * @param {HTMLElement} el
+     * @returns {{width: number, height: number}}
+     */
+    function imageSize(el) {
+        return {
+            width: parseInt(el.getAttribute('width'), 10) || el.offsetWidth || 0,
+            height: parseInt(el.getAttribute('height'), 10) || el.offsetHeight || 0
+        };
+    }
+
+    /**
+     * @param {HTMLElement} el
+     * @returns {boolean}
+     */
+    function imageGetsPlaceholder(el) {
+        var size = imageSize(el);
+        return size.width >= IMAGE_PLACEHOLDER_MIN_SIZE && size.height >= IMAGE_PLACEHOLDER_MIN_SIZE;
+    }
+
+    /**
+     * @param {HTMLElement} link
+     * @returns {boolean}
+     */
+    function linkIsReleased(link) {
+        return (link.getAttribute('rel') || '').toLowerCase().split(/\s+/).some(function (rel) {
+            return LINK_RELS.indexOf(rel) !== -1;
+        });
+    }
+
+    /**
+     * Inner elements of a content block that wait for an address. A nested block is its own
+     * block and is left alone here, scripts are revived by consent.js.
+     *
+     * @param {{_el: HTMLElement}} block
+     * @returns {HTMLElement[]}
+     */
+    function innerSources(block) {
+        var found = block._el.querySelectorAll('[' + SRC_ATTRIBUTE + '], [' + SRCSET_ATTRIBUTE + '], link[' + HREF_ATTRIBUTE + '], link[' + IMAGESRCSET_ATTRIBUTE + ']');
+        return Array.prototype.filter.call(found, function (inner) {
+            return inner.tagName !== 'SCRIPT'
+                && (inner.tagName !== 'LINK' || linkIsReleased(inner))
+                && inner.closest('[' + BLOCK_ATTRIBUTE + ']') === block._el;
+        });
+    }
+
+    /**
+     * Moves the held back addresses of an element back.
+     *
+     * @param {HTMLElement} el
+     */
+    function giveSources(el) {
+        var src = el.getAttribute(SRC_ATTRIBUTE);
+        var srcset = el.getAttribute(SRCSET_ATTRIBUTE);
+        var isLink = el.tagName === 'LINK';
+        var href = isLink ? el.getAttribute(HREF_ATTRIBUTE) : null;
+        var imagesrcset = isLink ? el.getAttribute(IMAGESRCSET_ATTRIBUTE) : null;
+
+        srcset !== null && el.getAttribute('srcset') !== srcset && el.setAttribute('srcset', srcset);
+        src !== null && el.getAttribute('src') !== src && el.setAttribute('src', src);
+        imagesrcset !== null && el.getAttribute('imagesrcset') !== imagesrcset && el.setAttribute('imagesrcset', imagesrcset);
+        href !== null && el.getAttribute('href') !== href && el.setAttribute('href', href);
+    }
+
+    /**
+     * Takes the addresses of an element again, they stay in the data-cf-* attributes.
+     *
+     * @param {HTMLElement} el
+     */
+    function takeSources(el) {
+        if (el.hasAttribute(SRC_ATTRIBUTE) && el.hasAttribute('src')) {
+            el.tagName === 'IFRAME' && el.setAttribute('src', 'about:blank');
+            el.removeAttribute('src');
+        }
+        el.hasAttribute(SRCSET_ATTRIBUTE) && el.removeAttribute('srcset');
+        el.tagName === 'LINK' && el.hasAttribute(HREF_ATTRIBUTE) && el.removeAttribute('href');
+        el.tagName === 'LINK' && el.hasAttribute(IMAGESRCSET_ATTRIBUTE) && el.removeAttribute('imagesrcset');
+    }
+
+    /**
+     * Releases the inner elements of a released content block whose service is accepted. Runs on
+     * every sync, so an inner element with a service of its own follows its own consent.
+     *
+     * @param {{_el: HTMLElement, _service: string}} block
+     * @param {string[]} accepted
+     */
+    function syncInner(block, accepted) {
+        innerSources(block).forEach(function (inner) {
+            var innerService = inner.getAttribute('data-service');
+            var allowed = !innerService || innerService === block._service || accepted.indexOf(innerService) !== -1;
+            allowed ? giveSources(inner) : takeSources(inner);
+        });
+    }
+
+    /**
+     * Applies a width or height attribute of the original to the placeholder: a number (or
+     * "560px") as pixels, a percentage as it is, anything else not at all.
+     *
+     * @param {HTMLElement} placeholder
+     * @param {string|null} value
+     * @param {string} property
+     */
+    function applySize(placeholder, value, property) {
+        var size = toText(value);
+        if (/^\d+(\.\d+)?(px)?$/.test(size) && parseFloat(size) > 0) {
+            placeholder.style[property] = parseFloat(size) + 'px';
+        } else if (property === 'width' && /^\d+(\.\d+)?%$/.test(size)) {
+            placeholder.style.width = size;
+        }
+    }
+
+    /**
+     * Loads the thumbnail behind the placeholder once it is visible, through the same
+     * thumbnailUrl as the old markup (the extension's own thumbnail endpoint when the thumbnail
+     * API is on). Nothing without a thumbnailUrl.
+     *
+     * @param {{_el: HTMLElement, _service: string, _placeholder: HTMLElement}} block
+     * @param {HTMLElement} background
+     */
+    function loadBlockThumbnail(block, background) {
+        var service = services && services[block._service];
+        var thumbnailUrl = service && service.thumbnailUrl;
+        var src = block._el.getAttribute(SRC_ATTRIBUTE) || '';
+
+        if (!thumbnailUrl || src === '' || !('IntersectionObserver' in window)) {
+            return;
+        }
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+                observer.disconnect();
+
+                var url = thumbnailUrl;
+                if (typeof url === 'string' && url.indexOf('##CF-BUILDTHUMBNAIL##') !== -1) {
+                    var params = 'cf_width=' + entry.boundingClientRect.width + '&cf_height=' + entry.boundingClientRect.height;
+                    try {
+                        url = url.replace('##CF-BUILDTHUMBNAIL##', btoa(src.indexOf('?') !== -1 ? src + '&' + params : src + '?' + params));
+                    } catch (e) {
+                        return;
+                    }
+                }
+
+                loadThumbnail(url, {
+                    _id: src,
+                    _thumbnail: undefined,
+                    _thumbnailPreload: false,
+                    _backgroundDiv: background
+                });
+            });
+        });
+
+        observer.observe(block._placeholder);
+    }
+
+    /**
+     * Builds the placeholder of one block: service name, notice, withdrawal hint, "Load" and
+     * "Details". A value the config does not carry leaves its line out.
+     *
+     * @param {{_el: HTMLElement, _type: string, _service: string, _id: number}} block
+     * @returns {HTMLElement}
+     */
+    function buildPlaceholder(block) {
+        var service = (services && services[block._service]) || {};
+        var own = (service.languages && service.languages[currLang]) || {};
+        var texts = resolveBlockTexts();
+        var idBase = PH_CLASS + '-' + block._id;
+        var describedBy = [];
+
+        var label = toText(service.label) || block._service;
+
+        var placeholder = blockNode('div', PH_CLASS);
+        placeholder.setAttribute(PLACEHOLDER_ATTRIBUTE, block._service);
+        placeholder.setAttribute('data-cf-type', block._type);
+        placeholder.setAttribute('role', 'group');
+        placeholder.setAttribute('aria-labelledby', idBase + '-title');
+
+        if (service.thumbnailUrl && block._type === 'iframe') {
+            var background = blockNode('div', PH_CLASS + '__bg');
+            background.setAttribute('aria-hidden', 'true');
+            placeholder.appendChild(background);
+        }
+
+        var title = blockNode('p', PH_CLASS + '__title', label);
+        title.id = idBase + '-title';
+        placeholder.appendChild(title);
+
+        var notice = plainText(toText(own.notice));
+        if (notice) {
+            var noticeEl = blockNode('p', PH_CLASS + '__notice', notice);
+            noticeEl.id = idBase + '-notice';
+            describedBy.push(noticeEl.id);
+            placeholder.appendChild(noticeEl);
+        }
+
+        var withdrawal = blockNode('p', PH_CLASS + '__withdrawal', texts.withdrawal);
+        withdrawal.id = idBase + '-withdrawal';
+        describedBy.push(withdrawal.id);
+        placeholder.appendChild(withdrawal);
+
+        var actions = blockNode('div', PH_CLASS + '__actions');
+
+        var loadBtn = blockNode('button', PH_CLASS + '__load', toText(own.loadBtn) || texts.loadBtn.split('{service}').join(label));
+        loadBtn.type = 'button';
+        loadBtn.setAttribute('aria-describedby', describedBy.join(' '));
+        loadBtn.addEventListener('click', function () {
+            loadFromPlaceholder(block);
+        });
+        actions.appendChild(loadBtn);
+
+        var detailsBtn = blockNode('button', PH_CLASS + '__details', texts.details);
+        detailsBtn.type = 'button';
+        detailsBtn.setAttribute('aria-describedby', title.id);
+        detailsBtn.addEventListener('click', function () {
+            openDetails(block._service);
+        });
+        actions.appendChild(detailsBtn);
+
+        placeholder.appendChild(actions);
+
+        /* The size of the original where it states one, so the page jumps little on release. The
+           height is a minimum: the text may need more room than a small original offers. */
+        applySize(placeholder, block._el.getAttribute('width'), 'width');
+        applySize(placeholder, block._el.getAttribute('height'), 'minHeight');
+
+        return placeholder;
+    }
+
+    function showPlaceholder(block) {
+        if (!block._withPlaceholder || (block._placeholder && block._placeholder.isConnected)) {
+            return;
+        }
+        block._placeholder = buildPlaceholder(block);
+        block._el.parentNode.insertBefore(block._placeholder, block._el);
+
+        /* An image is visible as a pixel. With a placeholder in front it would be a stray dot. */
+        block._type === 'image' && block._el.setAttribute('hidden', '');
+
+        var background = block._placeholder.querySelector('.' + PH_CLASS + '__bg');
+        background && loadBlockThumbnail(block, background);
+    }
+
+    function removePlaceholder(block) {
+        block._placeholder && block._placeholder.parentNode && block._placeholder.parentNode.removeChild(block._placeholder);
+        block._placeholder = null;
+    }
+
+    /**
+     * @param {{_el: HTMLElement, _type: string, _service: string}} block
+     * @param {string[]} accepted
+     */
+    function release(block, accepted) {
+        var el = block._el;
+
+        removePlaceholder(block);
+        block._type !== 'content' && giveSources(el);
+        el.removeAttribute('hidden');
+        block._blockedClasses.forEach(function (name) {
+            el.classList.remove(name);
+        });
+        guardSubmit(block, false);
+        block._released = true;
+
+        block._type === 'content' && syncInner(block, accepted);
+    }
+
+    /**
+     * Blocks again after a withdrawal, in place. The frame is navigated to about:blank first, so
+     * the vendor page stops: Chrome also does that when src is only removed (measured 30.11.2026),
+     * but the HTML standard lists no navigation for a removed src. Then src goes, so the element
+     * is as RenderUtility wrote it (address in data-cf-src).
+     *
+     * @param {{_el: HTMLElement, _type: string}} block
+     * @returns {boolean} true if the page has to reload (a released content block)
+     */
+    function reblock(block) {
+        var el = block._el;
+
+        if (block._type === 'image') {
+            el.removeAttribute('srcset');
+            block._blockedSrc !== null ? el.setAttribute('src', block._blockedSrc) : el.removeAttribute('src');
+        } else {
+            block._blockedClasses.length > 0
+                ? block._blockedClasses.forEach(function (name) {
+                    el.classList.add(name);
+                })
+                : el.setAttribute('hidden', '');
+            guardSubmit(block, true);
+            block._type === 'iframe' ? takeSources(el) : innerSources(block).forEach(takeSources);
+        }
+
+        block._released = false;
+        showPlaceholder(block);
+
+        return block._type === 'content';
+    }
+
+    /**
+     * Brings every block in line with the stored choice. Idempotent.
+     *
+     * @param {Object} [cookie] the stored cookie content, see acceptedServices()
+     * @returns {boolean} true if a released content block was withdrawn, the page then has to reload
+     */
+    function syncContentBlocks(cookie) {
+        var reload = false;
+        var accepted = acceptedServices(cookie);
+
+        for (var i = 0; i < blocks.length; i++) {
+            var block = blocks[i];
+
+            if (!block._el.isConnected) {
+                removePlaceholder(block);
+                continue;
+            }
+
+            if (accepted.indexOf(block._service) !== -1) {
+                block._released ? (block._type === 'content' && syncInner(block, accepted)) : release(block, accepted);
+            } else if (block._released) {
+                reblock(block) && (reload = true);
+            } else {
+                showPlaceholder(block);
+            }
+        }
+
+        return reload;
+    }
+
+    /**
+     * Consent to one service, stored like a choice in the banner: the services
+     * of the stored cookie plus this one, also after an earlier rejection, never the toggles of
+     * the dialog. Required services stay, accept() adds them back. Without an earlier choice the
+     * banner closes afterwards. The choice is logged locally as event "load" (onConsent).
+     *
+     * @param {string} service
+     * @returns {boolean} false if the banner is not there or does not know the service
+     */
+    function acceptOneService(service) {
+        var cc = consentApi;
+
+        /* Without #cc_div the banner never ran (hide_from_bots): there is no choice to store. */
+        if (!cc || !service || typeof cc.validConsent !== 'function' || !doc.getElementById('cc_div')) {
+            return false;
+        }
+
+        var hadChoice = cc.validConsent();
+        var stored = hadChoice ? (cc.get('categories') || []) : [];
+        var toAccept = stored.slice();
+        toAccept.indexOf(service) === -1 && toAccept.push(service);
+
+        cc.accept(toAccept, [], 'load');
+        !hadChoice && cc.hide();
+
+        return cc.validConsent() && cc.allowedCategory(service);
+    }
+
+    function loadFromPlaceholder(block) {
+        if (!acceptOneService(block._service)) {
+            return;
+        }
+
+        /* Focus moves to the content, it would otherwise fall on <body> with the button gone. */
+        var target = block._el;
+        if (block._released && target.isConnected) {
+            target.hasAttribute('tabindex') || target.setAttribute('tabindex', '-1');
+            target.focus();
+        }
+    }
+
+    /**
+     * Opens the cookie settings at this service: its category and its service row expanded, the
+     * row scrolled into view and focused after the dialog has set its own focus (200 ms in
+     * showSettings()).
+     *
+     * @param {string} service
+     */
+    function openDetails(service) {
+        var cc = consentApi;
+        if (!cc || typeof cc.showSettings !== 'function') {
+            return;
+        }
+
+        cc.showSettings(0);
+
+        var settings = doc.getElementById('s-cnt');
+        var escaped = window.CSS && typeof CSS.escape === 'function' ? CSS.escape(service) : service;
+        var toggle = settings && settings.querySelector('input.c-tgl[value="' + escaped + '"]');
+        if (!toggle) {
+            return;
+        }
+
+        var category = toggle.closest('.cfwrapper');
+        var categoryBtn = category && category.querySelector('.b-tl');
+        var categorySection = category && category.querySelector('.block-section');
+        if (categoryBtn && categorySection && !categorySection.classList.contains('opencategory')) {
+            categoryBtn.click();
+        }
+
+        var row = toggle.closest('.c-bl');
+        var rowBtn = row && row.querySelector('.b-tl');
+        if (rowBtn && rowBtn.tagName === 'BUTTON' && !row.classList.contains('act')) {
+            rowBtn.click();
+        }
+
+        setTimeout(function () {
+            var focusTarget = rowBtn || toggle;
+            focusTarget.scrollIntoView && focusTarget.scrollIntoView({block: 'center'});
+            focusTarget.focus();
+        }, 250);
+    }
+
+    /**
+     * Cancels the submit of a form inside a content block that is held back by
+     * data-cf-blocked-class, while it is held back. Such a block stays visible, so Enter in a
+     * text field would send the form without the captcha of the service. The listener sits on
+     * the block in the capture phase, so it runs before the form's own submit handlers, and
+     * stops them too. A block held back by hidden needs none: nothing in it can be used.
+     * form.submit() fires no submit event and is not caught, the inert captcha script cannot
+     * call it anyway.
+     *
+     * @param {{_el: HTMLElement, _type: string, _blockedClasses: string[], _submitGuard: ?Function}} block
+     * @param {boolean} on
+     */
+    function guardSubmit(block, on) {
+        if (block._type !== 'content' || block._blockedClasses.length === 0) {
+            return;
+        }
+        if (on && !block._submitGuard) {
+            block._submitGuard = function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                event.stopImmediatePropagation();
+            };
+            block._el.addEventListener('submit', block._submitGuard, true);
+        } else if (!on && block._submitGuard) {
+            block._el.removeEventListener('submit', block._submitGuard, true);
+            block._submitGuard = null;
+        }
+    }
+
+    /**
+     * The classes of data-cf-blocked-class, empty if the block is held back by hidden.
+     *
+     * @param {HTMLElement} el
+     * @returns {string[]}
+     */
+    function blockedClasses(el) {
+        return (el.getAttribute(BLOCKED_CLASS_ATTRIBUTE) || '').split(/\s+/).filter(function (name) {
+            return /^-?[A-Za-z_][A-Za-z0-9_-]*$/.test(name);
+        });
+    }
+
+    /**
+     * Whether the element is in the held back state of the contract, as the middleware or an
+     * integrator wrote it: hidden or all its blocked classes for a block, an address only in
+     * data-cf-src for an iframe or an image.
+     *
+     * @param {HTMLElement} el
+     * @param {string} type
+     * @returns {boolean}
+     */
+    function isHeldBack(el, type) {
+        if (type === 'content') {
+            var classes = blockedClasses(el);
+            return el.hasAttribute('hidden') || (classes.length > 0 && classes.every(function (name) {
+                return el.classList.contains(name);
+            }));
+        }
+        var src = el.getAttribute('src');
+        return el.hasAttribute('hidden')
+            || (el.hasAttribute(SRC_ATTRIBUTE) && (src === null || src === '' || src.indexOf('data:') === 0));
+    }
+
+    /**
+     * Registers one element as a block, once.
+     *
+     * @param {HTMLElement} el
+     */
+    function registerBlock(el) {
+        for (var i = 0; i < blocks.length; i++) {
+            if (blocks[i]._el === el) {
+                return;
+            }
+        }
+
+        var type = el.getAttribute(BLOCK_ATTRIBUTE);
+        var service = el.getAttribute('data-service');
+
+        if (BLOCK_TYPES.indexOf(type) === -1 || !service || !isHeldBack(el, type)) {
+            return;
+        }
+
+        /* A service the banner does not know cannot be consented to: the element stays inert and
+           gets no placeholder, because its "Load" could store nothing. */
+        if (!services || !Object.prototype.hasOwnProperty.call(services, service)) {
+            console.warn('CookieConsent: data-cf-block with data-service="' + service + '", a service this banner does not know. It stays blocked.');
+            return;
+        }
+
+        var block = {
+            _el: el,
+            _type: type,
+            _service: service,
+            _placeholder: null,
+            _released: false,
+            _blockedSrc: type === 'image' ? el.getAttribute('src') : null,
+            _blockedClasses: type === 'content' ? blockedClasses(el) : [],
+            _submitGuard: null,
+            _withPlaceholder: type === 'image'
+                ? imageGetsPlaceholder(el)
+                : type !== 'iframe' || !iframeIsSilent(el),
+            _id: nextBlockId++
+        };
+        guardSubmit(block, true);
+        blocks.push(block);
+    }
+
     var api = {
+
+        /**
+         * Hands in the banner API, called by the generated configuration right after
+         * initCookieConsent() and before cc.run().
+         *
+         * @param {Object} cc
+         */
+        setConsent: function (cc) {
+            consentApi = cc;
+        },
+
+        /**
+         * Brings the content blocks in line with the stored choice, see syncContentBlocks().
+         *
+         * @param {Object} [cookie] the stored cookie content, as onBeforeScripts receives it
+         * @returns {boolean} true if the page has to reload (a released content block was withdrawn)
+         */
+        syncContentBlocks: function (cookie) {
+            return syncContentBlocks(cookie);
+        },
+
+        /**
+         * Consent to one service, see acceptOneService().
+         *
+         * @param {string} serviceName
+         * @returns {boolean}
+         */
+        acceptOneService: function (serviceName) {
+            return acceptOneService(serviceName);
+        },
 
         /**
          * 1. Set cookie (if not alredy set)
@@ -904,6 +1642,8 @@
                 return;
             }
 
+            blockTexts = (_config.texts && typeof _config.texts === 'object') ? _config.texts : {};
+
             // Set curr lang
             currLang = _config.currLang;
             var languages = services[serviceNames[0]].languages;
@@ -933,7 +1673,7 @@
                 /**
                  * @type {NodeListOf<HTMLDivElement>}
                  */
-                var foundDivs = doc.querySelectorAll('div[data-service="' + serviceName + '"]');
+                var foundDivs = doc.querySelectorAll('div[data-service="' + serviceName + '"]:not([' + BLOCK_ATTRIBUTE + '])');
 
 
                 /**
@@ -975,6 +1715,16 @@
 
                 lazyLoadThumnails(serviceName, currService.thumbnailUrl);
             }
+
+            /* The content blocks: registered and with placeholder now, released by the first
+               syncContentBlocks() of consent.js if the stored choice allows it. That runs in the
+               same task, so a returning visitor never sees the placeholder. Only blocks that are
+               held back (isHeldBack()), markup the middleware left as written stays untouched. */
+            var foundBlocks = doc.querySelectorAll(BLOCK_SELECTOR);
+            for (var k = 0; k < foundBlocks.length; k++) {
+                registerBlock(foundBlocks[k]);
+            }
+            syncContentBlocks();
         }
     };
 

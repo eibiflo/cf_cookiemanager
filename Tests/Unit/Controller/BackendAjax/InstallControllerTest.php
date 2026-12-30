@@ -166,11 +166,13 @@ final class InstallControllerTest extends UnitTestCase
             'storageUid' => '1',
             'consentType' => 'opt-out',
             'scriptBlocking' => '1',
+            'contentBlocker' => '1',
             'endPointUrl' => 'https://stored.example/api/',
         ]));
 
         self::assertFalse(json_decode((string)$response->getBody(), true)['insertSuccess']);
         self::assertNotContains('script_blocking', $writtenKeys);
+        self::assertNotContains('content_blocker_enabled', $writtenKeys);
     }
 
     #[Test]

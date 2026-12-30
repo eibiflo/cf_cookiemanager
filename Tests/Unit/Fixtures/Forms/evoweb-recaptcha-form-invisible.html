@@ -1,0 +1,22 @@
+<!--
+  EXT:form with evoweb/recaptcha, invisible reCAPTCHA on the submit button.
+  Source: https://github.com/evoWeb/recaptcha/blob/7aa9e952753e38287f7b1217af1e41994defb946/Resources/Private/Partials/Form/Navigation.html
+  and https://github.com/evoWeb/recaptcha/blob/7aa9e952753e38287f7b1217af1e41994defb946/Resources/Private/Partials/Recaptcha.html
+  Fetched: 30.11.2026 through the GitHub API, branch develop, commit 7aa9e952753e38287f7b1217af1e41994defb946.
+  Rendered by hand from the Fluid partials (the extension is not installed for the tests): the
+  then branch of useInvisibleRecaptcha with showCaptcha. The class g-recaptcha and data-sitekey
+  sit on the submit button, the hidden field has no marker of its own.
+-->
+<form enctype="multipart/form-data" method="post" id="newsletter-3" action="/newsletter?tx_form_formframework%5Baction%5D=perform&amp;cHash=aa11#newsletter-3">
+<div><input type="hidden" name="tx_form_formframework[newsletter-3][__state]" value="TzozOToi" /></div>
+<div class="form-group"><label class="form-label" for="newsletter-3-email-1">E-Mail</label>
+<div class="input"><input class=" form-control" id="newsletter-3-email-1" type="email" name="tx_form_formframework[newsletter-3][email-1]" /></div></div>
+<input data-recaptcha-form-field="" id="newsletter-3-recaptcha-1" type="hidden" name="tx_form_formframework[newsletter-3][recaptcha-1]" value="" />
+<nav class="form-navigation"><div class="btn-toolbar" role="toolbar"><div class="btn-group" role="group">
+<input type="hidden" name="tx_form_formframework[newsletter-3][__currentPage]" value="1" />
+<span class="btn-group next submit">
+<input type="hidden" name="recaptcha-invisible" value="1"/>
+<button id="newsletter-3-submit" class="btn btn-primary g-recaptcha" data-callback="onRecaptchaSubmit" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI" data-invisible-recaptcha-form-submit="" type="submit">Subscribe</button>
+</span>
+</div></div></nav>
+</form>

@@ -109,24 +109,81 @@ final class ConfigurationBuilderService
         $config .= 'cf_cookieconfig.languages = ' . $this->consentConfigurationService->buildLanguageConfiguration($langId, $storages) . ';';
 
         // Initialize IframeManager
-        $iframeConfig = $this->iframeManagerService->buildConfiguration($storages, $langId, $extensionConfig, $request);
+        $iframeConfig = $this->iframeManagerService->buildConfiguration(
+            $storages,
+            $langId,
+            $extensionConfig,
+            $request,
+            $this->buildContentBlockerTexts($langId, $storages)
+        );
         $config .= 'manager = iframemanager(); ' . $iframeConfig . ' ';
 
-        // Add onAccept callback
-        $optInConfig = $this->consentConfigurationService->buildOptInConfiguration($storages,$langId);
-        $config .= 'cf_cookieconfig.onAccept = function(){ ' . $optInConfig . ' };';
+        // Add onAccept and onChange callbacks
+        $config .= $this->buildConsentCallbacks($storages, $langId);
 
         // Add tracking callback if enabled
         $config .= $this->buildTrackingCallback($extensionConfig, $trackingUrl);
 
-        // Add onChange callback
-        $config .= 'cf_cookieconfig.onChange = function(cookie, changed_preferences){ ' . $optInConfig . ' };';
-
-        // Initialize cookie consent
+        // Initialize cookie consent, the content blocker needs the banner API before cc.run()
         $config .= 'cc = initCookieConsent();';
+        $config .= "if (manager && typeof manager.setConsent === 'function') { manager.setConsent(cc); }";
         $config .= 'cc.run(cf_cookieconfig);';
 
         return $config;
+    }
+
+    /**
+     * Build the callbacks of the banner: onBeforeScripts, then onAccept and onChange with the
+     * opt-in and opt-out code of every service.
+     *
+     * consent.js calls onBeforeScripts right before it revives the page scripts
+     * (type="text/plain" with data-service), on every page view with a valid choice and whenever
+     * a choice is stored. Both onAccept and onChange run after those scripts. The order is
+     * therefore: content blocker sync, page scripts, opt-in code. So a widget script finds its
+     * frame released.
+     *
+     * The return value of the content blocker sync tells consent.js to reload the page after a
+     * released content block was withdrawn. A withdrawn iframe is blocked again
+     * in place, without reload, as in the banner library.
+     *
+     * @param array<int> $storages Storage page IDs
+     * @param int $langId Language ID
+     */
+    public function buildConsentCallbacks(array $storages, int $langId): string
+    {
+        $optInConfig = $this->consentConfigurationService->buildOptInConfiguration($storages, $langId);
+        $config = '';
+
+        $beforeScripts = " return !!(manager && typeof manager.syncContentBlocks === 'function' && manager.syncContentBlocks(cookie));";
+        $config .= 'cf_cookieconfig.onBeforeScripts = function(cookie){' . $beforeScripts . ' };';
+        $config .= 'cf_cookieconfig.onAccept = function(){ ' . $optInConfig . ' };';
+        $config .= 'cf_cookieconfig.onChange = function(cookie, changed_preferences){ ' . $optInConfig . ' };';
+
+        return $config;
+    }
+
+    /**
+     * The visitor texts of the content blocker placeholder from the frontend record of the
+     * language. A missing or empty text stays empty: iframemanager.js falls back to the English
+     * default of the banner library then.
+     *
+     * @param array<int> $storages Storage page IDs
+     * @return array{loadBtn: string, details: string, withdrawal: string}
+     */
+    public function buildContentBlockerTexts(int $langId, array $storages): array
+    {
+        $frontendSettings = $this->cookieFrontendRepository->getFrontendBySysLanguage($langId, $storages);
+        $frontend = $frontendSettings[0] ?? null;
+
+        if (!$frontend instanceof CookieFrontend) {
+            return ['loadBtn' => '', 'details' => '', 'withdrawal' => ''];
+        }
+
+        return [
+            'loadBtn' => trim((string)$frontend->getContentBlockerLoadBtn()),
+            'details' => trim((string)$frontend->getContentBlockerDetails()),
+            'withdrawal' => trim((string)$frontend->getContentBlockerWithdrawal()),
+        ];
     }
 
     /**

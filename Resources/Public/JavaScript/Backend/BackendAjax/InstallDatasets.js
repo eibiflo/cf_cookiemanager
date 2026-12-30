@@ -304,7 +304,9 @@ new RegularEvent('click', function(e) {
         const config = {
             consentType: document.querySelector('input[name="consentType"]:checked').value,
             endPointUrl: document.getElementById('endPointUrl').value,
-            storageUid: currentStorage
+            storageUid: currentStorage,
+            // A new installation starts with the content blocker on (site setting content_blocker_enabled)
+            contentBlocker: '1'
         };
         // Without the checkbox nothing is sent, so the stored value stays as it is
         const scriptBlocking = document.getElementById('scriptBlocking');
@@ -372,6 +374,8 @@ new RegularEvent('click', async function(e) {
     const formData = new FormData();
     formData.append('datasetFile', file);
     formData.append('storageUid', currentStorage);
+    // A new installation starts with the content blocker on (site setting content_blocker_enabled)
+    formData.append('contentBlocker', '1');
 
     toggleById('loading-spinner-offline', true);
     document.querySelector('.startConfigurationOffline').style.display = 'none';

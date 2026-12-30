@@ -36,13 +36,16 @@ final class IframeManagerService
      * @param int $langId Language ID
      * @param array $extensionConfig Extension configuration
      * @param ServerRequestInterface|null $request The current request
+     * @param array<string, string> $contentBlockerTexts loadBtn, details and withdrawal of the
+     *        content blocker placeholder, see ConfigurationBuilderService::buildContentBlockerTexts()
      * @return string JavaScript configuration code or empty string
      */
     public function buildConfiguration(
         array $storages,
         int $langId,
         array $extensionConfig,
-        ?ServerRequestInterface $request = null
+        ?ServerRequestInterface $request = null,
+        array $contentBlockerTexts = []
     ): string {
         $managerConfig = $this->buildBaseConfig($storages, $langId);
 
@@ -50,6 +53,8 @@ final class IframeManagerService
         if ($managerConfig === null) {
             return '';
         }
+
+        $managerConfig['texts'] = $contentBlockerTexts;
 
         // Generate JavaScript configuration
         $configJs = $this->generateConfigJs($managerConfig);
@@ -87,10 +92,13 @@ final class IframeManagerService
 
     /**
      * Build configuration for a single service.
+     *
+     * label is the service name the content blocker placeholder shows.
      */
     private function buildServiceConfig(CookieService $service): array
     {
         return [
+            'label' => $service->getName(),
             'embedUrl' => '{data-id}',
             'iframe' => [
                 'allow' => ' accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen; ',

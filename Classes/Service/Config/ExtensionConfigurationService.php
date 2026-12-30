@@ -61,6 +61,7 @@ class ExtensionConfigurationService
         'thumbnail_api_enabled',
         'allow_data_collection',
         'show_branding',
+        'content_blocker_enabled',
         'cf_consentmodal_template',
         'cf_settingsmodal_template',
         'cf_settingsmodal_category_template',

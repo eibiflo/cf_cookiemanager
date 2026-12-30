@@ -1,0 +1,30 @@
+<!--
+  EXT:form with evoweb/recaptcha, visible reCAPTCHA v2.
+  Source: https://github.com/evoWeb/recaptcha/blob/7aa9e952753e38287f7b1217af1e41994defb946/Resources/Private/Partials/Recaptcha.html
+  Fetched: 30.11.2026 through the GitHub API, branch develop, commit 7aa9e952753e38287f7b1217af1e41994defb946.
+  Rendered by hand from the Fluid partial (the extension is not installed for the tests): the
+  else branch of useInvisibleRecaptcha with showCaptcha, inside the field partial of EXT:form.
+  api.js comes through the AssetCollector (f:asset.script), so it is not inside the form.
+-->
+<form enctype="multipart/form-data" method="post" id="contact-12" action="/contact?tx_form_formframework%5Baction%5D=perform&amp;tx_form_formframework%5Bcontroller%5D=FormFrontend&amp;cHash=0f1e2d#contact-12">
+<div><input type="hidden" name="tx_form_formframework[contact-12][__state]" value="TzozOToiVFlQTzNcQ01TXEZvcm1cRG9tYWlu" /><input type="hidden" name="tx_form_formframework[__trustedProperties]" value="{&quot;contact-12&quot;:1}a1b2" /></div>
+<div class="form-group">
+<label class="form-label" for="contact-12-text-1">Name</label>
+<div class="input"><input class=" form-control" id="contact-12-text-1" type="text" name="tx_form_formframework[contact-12][text-1]" /></div>
+</div>
+<div class="form-group">
+<label class="form-label" for="contact-12-recaptcha-1">Spam protection</label>
+<div class="input">
+<input data-recaptcha-form-field="" id="contact-12-recaptcha-1" type="hidden" name="tx_form_formframework[contact-12][recaptcha-1]" value="" />
+<div class="g-recaptcha"
+     data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"
+     data-callback="onRecaptchaCallback"
+     data-expired-callback="onRecaptchaExpired"
+     data-error-callback="onRecaptchaError"
+></div>
+</div>
+</div>
+<nav class="form-navigation"><div class="btn-toolbar" role="toolbar"><div class="btn-group" role="group">
+<span class="btn-group next submit"><button class="btn btn-primary" data-recaptcha-form-submit="" type="submit" name="tx_form_formframework[contact-12][__currentPage]" value="1">Submit</button></span>
+</div></div></nav>
+</form>

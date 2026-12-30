@@ -103,9 +103,10 @@ TYPO3 13.4 enforces a frontend CSP only when you enable the feature
     external script file of the service.
 *   **tracking_obfuscate** uses ``eval()`` and needs ``'unsafe-eval'``. Leave it off
     under a strict CSP.
-*   **Placeholders of blocked iframes** carry an inline ``style`` attribute with the
-    iframe's width and height. Without ``'unsafe-inline'`` in ``style-src`` they lose
-    that size.
+*   **Placeholders of blocked iframes** with :guilabel:`Content blocker` on get their
+    width and height from :file:`iframemanager.js`, which ``style-src`` does not restrict.
+    With it off, the previous placeholder ``<div data-service data-id style="...">`` needs
+    ``'unsafe-inline'`` in ``style-src`` for its size.
 *   **Thumbnails** are fetched from your own site and shown as a ``blob:`` URL. Allow
     ``'self'`` in ``connect-src`` and ``blob:`` in ``img-src``.
 *   **Your services** need their own hosts in ``script-src``, ``frame-src``, ``img-src``

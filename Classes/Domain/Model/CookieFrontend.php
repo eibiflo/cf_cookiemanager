@@ -183,6 +183,28 @@ class CookieFrontend extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     protected $blocksDescription = '';
 
     /**
+     * Text of the "Load" button of a content blocker placeholder, "{service}" becomes the
+     * service name. Used when the service has no load text of its own.
+     *
+     * @var string
+     */
+    protected $contentBlockerLoadBtn = '';
+
+    /**
+     * Text of the "Details" button of a content blocker placeholder
+     *
+     * @var string
+     */
+    protected $contentBlockerDetails = '';
+
+    /**
+     * Withdrawal hint of a content blocker placeholder
+     *
+     * @var string
+     */
+    protected $contentBlockerWithdrawal = '';
+
+    /**
      * custombutton
      *
      * @var bool
@@ -1077,6 +1099,36 @@ class CookieFrontend extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     public function setExcludeFromUpdate(bool $excludeFromUpdate): void
     {
         $this->excludeFromUpdate = $excludeFromUpdate;
+    }
+
+    public function getContentBlockerLoadBtn(): string
+    {
+        return $this->contentBlockerLoadBtn;
+    }
+
+    public function setContentBlockerLoadBtn(string $contentBlockerLoadBtn): void
+    {
+        $this->contentBlockerLoadBtn = $contentBlockerLoadBtn;
+    }
+
+    public function getContentBlockerDetails(): string
+    {
+        return $this->contentBlockerDetails;
+    }
+
+    public function setContentBlockerDetails(string $contentBlockerDetails): void
+    {
+        $this->contentBlockerDetails = $contentBlockerDetails;
+    }
+
+    public function getContentBlockerWithdrawal(): string
+    {
+        return $this->contentBlockerWithdrawal;
+    }
+
+    public function setContentBlockerWithdrawal(string $contentBlockerWithdrawal): void
+    {
+        $this->contentBlockerWithdrawal = $contentBlockerWithdrawal;
     }
 
 }

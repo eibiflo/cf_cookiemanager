@@ -1,0 +1,13 @@
+<!--
+  Forms without a captcha: EXT:form and powermail as they come, a search form. None of them
+  contacts a third party, none may be held back.
+-->
+<form enctype="multipart/form-data" method="post" id="contact-99" action="/contact#contact-99">
+<div class="form-group"><label class="form-label" for="contact-99-text-1">Name</label><input class=" form-control" id="contact-99-text-1" type="text" name="tx_form_formframework[contact-99][text-1]" /></div>
+<button class="btn btn-primary" type="submit">Submit</button>
+</form>
+<form data-powermail-validate="data-powermail-validate" class="powermail_form powermail_form_7" action="/kontakt" method="post">
+<input class="powermail_input" type="text" name="tx_powermail_pi1[field][name]" value="" />
+<input class="powermail_submit" type="submit" value="Send" />
+</form>
+<form action="/search" method="get" class="g-recaptcha-looking-but-not"><input name="q" class="g-recaptcha"><button>Search</button></form>

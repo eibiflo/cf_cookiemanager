@@ -253,4 +253,63 @@ this.loadtrk=true
 
   document.head.appendChild(script1);', $endResult);
     }
+
+     #[Test]
+    public function testMiddlewareHookWithTheContentBlockerSwitchedOn()
+    {
+        // Arrange
+        $html = $this->generateRandomHTML5Structure();
+
+        // Act
+        $endResult = $this->renderUtility->cfHook($html,["script_blocking" => 0,'scriptReplaceByRegex' => 1, 'content_blocker_enabled' => true],["uid" => 1]);
+
+        $this->assertStringContainsString('<!DOCTYPE html>', $endResult);
+        $this->assertStringContainsString('马克思', $endResult);
+        $this->assertStringContainsString('чащах', $endResult);
+        $this->assertStringContainsString('Да', $endResult);
+        $this->assertStringContainsString('kilómetros', $endResult);
+        $this->assertStringContainsString('fløde', $endResult);
+        $this->assertStringContainsString('ÄÖÜ', $endResult);
+        $this->assertStringContainsString('אתה', $endResult);
+        $this->assertStringContainsString('العربية', $endResult);
+        $this->assertStringContainsString('私の車はどこですか', $endResult);
+        // Both iframes stay in place, held back for the content blocker (iframemanager.js)
+        $this->assertStringContainsString('<iframe data-cf-block="iframe" data-service="service123" hidden data-cf-src="https://www.youtube.com/embed/UV0mhY2Dxr0?si=AjLgLCl2xtnxR5Yg" allow=" accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen; "></iframe>', $endResult);
+        $this->assertDoesNotMatchRegularExpression('/<iframe[^>]*\\ssrc=/i', $endResult);
+        $this->assertStringNotContainsString('data-id=', $endResult);
+        $this->assertStringContainsString('<iframe data-cf-block="iframe" data-service="service123" hidden data-cf-src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/1411034371&amp;amp;color=%23ff5500&amp;amp;auto_play=false&amp;amp;hide_related=false&amp;amp;show_comments=true&amp;amp;show_user=true&amp;amp;show_reposts=false&amp;amp;show_teaser=true&amp;amp;visual=true" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen; "></iframe>', $endResult);
+        $this->assertStringContainsString('<html>', $endResult);
+        $this->assertStringContainsString('<body>', $endResult);
+        $this->assertStringContainsString('</body>', $endResult);
+        $this->assertStringContainsString('</html>', $endResult);
+        $this->assertStringContainsString($this->createHtmlImageMap(), $endResult);
+        $this->assertStringContainsString($this->createSvgImage(), $endResult);
+        $this->assertStringContainsString('<script type="text/javascript">\n// This is a script comment with special chars 马克思-*ÜD*Ä \n</script>\n', $endResult);
+        $this->assertStringContainsString('<script              src="example.com"                   type="text/plain" data-service="service123"> console.log("wowiemowie");</script>', $endResult);
+        $this->assertStringContainsString('&lt;script src="example.com" &gt;', $endResult);
+        $this->assertStringContainsString('&lt;/script&gt;', $endResult);
+        $this->assertStringContainsString('<script>
+  var script1 = document.createElement(\'script\');
+  script1.type = \'text/javascript\';
+  script1.async = true;
+  script1.src = \'https://www.googletagmanager.com/gtag/js?id=[##GT_TRACKING_ID##]\';
+  script1.setAttribute(\'data-cookiecategory\', \'analytics\');
+
+  var script2 = document.createElement("script");
+  script2.type = "text/javascript";
+  script2.setAttribute("data-cookiecategory", "analytics");
+  script2.innerHTML = `
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag(\'js\', new Date());
+    console.log("Header");
+    gtag(\'config\', \'[##GT_TRACKING_ID##]\');
+  `;
+
+  script1.onload = function() {
+      document.head.appendChild(script2);
+  };
+
+  document.head.appendChild(script1);', $endResult);
+    }
 }

@@ -52,6 +52,9 @@ plugin.tx_cfcookiemanager_cookiefrontend {
         # cat=plugin.tx_cfcookiemanager_cookiefrontend/scriptblocker; type=boolean; label=Block scripts and iframes that are not assigned to a service: Blocks every script and iframe that is not assigned to a service in your banner. This also blocks your site's own JavaScript files unless they carry data-script-blocking-disabled="true". Check your site after enabling it.
         script_blocking = 0
 
+        # cat=plugin.tx_cfcookiemanager_cookiefrontend/scriptblocker; type=boolean; label=Content blocker: Holds back iframes, forms with a captcha and content marked with data-cf-block until the visitor agrees. Off keeps the previous iframe placeholder. Clear all caches after switching.
+        content_blocker_enabled = 0
+
         # cat=plugin.tx_cfcookiemanager_cookiefrontend/settings; type=boolean; label=Allow Data Collection: If active the usage data is shared with OpenTelemetry for this module.
         allow_data_collection = 0
 

@@ -1,0 +1,18 @@
+<!--
+  powermail with traw/powermailcaptcha, captchaMethod recaptcha (v2).
+  Source: https://github.com/thomasrawiel/powermailcaptcha/blob/f8112bdfc2270683a2e3d81783b1c848ba09fed9/Resources/Private/Partials/Captcha/Recaptcha.html
+  inside https://github.com/thomasrawiel/powermailcaptcha/blob/f8112bdfc2270683a2e3d81783b1c848ba09fed9/Resources/Private/Partials/Form/Field/Powermailcaptcha.html
+  Fetched: 30.11.2026 through the GitHub API, branch develop, commit f8112bdfc2270683a2e3d81783b1c848ba09fed9.
+  Rendered by hand from the Fluid partials, the form tag shaped like powermail's own.
+-->
+<form data-powermail-validate="data-powermail-validate" data-validate="html5" enctype="multipart/form-data" name="field" class="powermail_form powermail_form_1 nolabel" action="/kontakt?tx_powermail_pi1%5Baction%5D=create&amp;cHash=bb22#c33" method="post">
+<div class="powermail_fieldwrap powermail_fieldwrap_type_input powermail_fieldwrap_name"><label for="powermail_field_name" class="powermail_label">Name</label><div class="powermail_field"><input class="powermail_input" id="powermail_field_name" type="text" name="tx_powermail_pi1[field][name]" value="" /></div></div>
+<div class="powermail_fieldwrap powermail_fieldwrap_type_recaptcha powermail_fieldwrap_captcha  ">
+<label class="powermail_label" title="">Captcha<span class="mandatory">*</span></label>
+<div class="powermail_field">
+<script src="//www.google.com/recaptcha/api.js?hl=de" async defer></script>
+<div class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"></div>
+</div>
+</div>
+<div class="powermail_fieldwrap powermail_fieldwrap_type_submit"><div class="powermail_field"><input class="powermail_submit" type="submit" value="Send" /></div></div>
+</form>

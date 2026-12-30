@@ -92,6 +92,7 @@
             onAccept,
             onChange,
             onFirstAction,
+            onBeforeScripts,
             onConsent,
 
             /**
@@ -226,6 +227,9 @@
 
             if (typeof user_config['onChange'] === "function")
                 onChange = user_config['onChange'];
+
+            if (typeof user_config['onBeforeScripts'] === "function")
+                onBeforeScripts = user_config['onBeforeScripts'];
 
             if (typeof user_config['onConsent'] === "function")
                 onConsent = user_config['onConsent'];
@@ -1305,6 +1309,25 @@
         }
 
         /**
+         * CF HOOK: runs right before the page scripts are revived, on every page view with a valid
+         * choice and whenever a choice is stored. The generated configuration sends the Consent
+         * Mode update and syncs the content blocker here, so a Google tag embedded as
+         * type="text/plain" never runs ahead of the update, and a widget script never finds its
+         * frame still blocked. A return value of true reloads the page once the choice is saved
+         * (a released content block was withdrawn, an iframe is blocked again in place).
+         */
+        var _beforeScripts = function () {
+            if (typeof onBeforeScripts !== 'function')
+                return;
+
+            try {
+                onBeforeScripts(saved_cookie_content) === true && (reload_page = true);
+            } catch (e) {
+                _log("CookieConsent [HOOK]: onBeforeScripts failed", e);
+            }
+        }
+
+        /**
          * Set toggles/checkboxes based on accepted categories and save cookie
          * @param {string[]} accepted_categories - Array of categories to accept
          */
@@ -1387,6 +1410,7 @@
                 accept_type = _getAcceptType(_getCurrentCategoriesState());
 
                 _setCookie(_config.cookie_name, JSON.stringify(saved_cookie_content));
+                _beforeScripts();
                 _manageExistingScripts();
 
                 /**
@@ -1886,6 +1910,7 @@
                      */
                     accept_type = _getAcceptType(_getCurrentCategoriesState());
 
+                    _beforeScripts();
                     _manageExistingScripts();
 
                     if (typeof onAccept === 'function')
@@ -1972,6 +1997,14 @@
 
                     if (_inArray(accepted_categories, curr_script_category) > -1) {
 
+                        /**
+                         * CF HOOK: the type the script had before it was held back (data-type,
+                         * written by the content blocker of the middleware), so a module stays a
+                         * module. As revive in the banner library (utils/scripts.js).
+                         */
+                        var data_type = curr_script.getAttribute('data-type');
+                        data_type && curr_script.removeAttribute('data-type');
+
                         curr_script.type = 'text/javascript';
                         curr_script.removeAttribute(_config.script_selector);
 
@@ -1995,12 +2028,24 @@
                             }
                         })(fresh_script, curr_script);
 
+                        data_type && (fresh_script.type = data_type);
+
                         // set src (if data-src found)
                         src ? (fresh_script.src = src) : (src = curr_script.src);
 
+                        /**
+                         * CF HOOK: wait for the script only if the browser runs it and fires load
+                         * or error: a JavaScript type and no nomodule (a module capable browser
+                         * neither loads nor reports a nomodule script). An error continues too,
+                         * so one missing file does not stop every script after it.
+                         */
+                        var sequential = !!src
+                            && (!data_type || _inArray(['text/javascript', 'module', 'application/javascript'], data_type.toLowerCase()) > -1)
+                            && !fresh_script.hasAttribute('nomodule');
+
                         // if script has "src" attribute
                         // try loading it sequentially
-                        if (src) {
+                        if (sequential) {
                             // load script sequentially => the next script will not be loaded
                             // until the current's script onload event triggers
                             if (fresh_script.readyState) {  // only required for IE <9
@@ -2011,8 +2056,8 @@
                                     }
                                 };
                             } else {  // others
-                                fresh_script.onload = function () {
-                                    fresh_script.onload = null;
+                                fresh_script.onload = fresh_script.onerror = function () {
+                                    fresh_script.onload = fresh_script.onerror = null;
                                     _loadScripts(scripts, ++index);
                                 };
                             }
@@ -2026,7 +2071,7 @@
                          * If we managed to get here and scr is still set, it means that
                          * the script is loading/loaded sequentially so don't go any further
                          */
-                        if (src) return;
+                        if (sequential) return;
                     }
 
                     // Go to next script right away

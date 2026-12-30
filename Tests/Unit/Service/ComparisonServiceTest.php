@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CodingFreaks\CfCookiemanager\Tests\Unit\Service;
 
 use CodingFreaks\CfCookiemanager\Domain\Model\Cookie;
+use CodingFreaks\CfCookiemanager\Domain\Model\CookieFrontend;
 use CodingFreaks\CfCookiemanager\Domain\Model\CookieService;
 use CodingFreaks\CfCookiemanager\Service\ComparisonService;
 use CodingFreaks\CfCookiemanager\Service\FieldMappingService;
@@ -410,6 +411,116 @@ final class ComparisonServiceTest extends UnitTestCase
             "if(typeof grecaptcha === 'undefined') {  grecaptcha = {};}",
             $differences[0]['reviews']['preConsentCode']['api']
         );
+    }
+
+    /**
+     * A frontend as the platform sends it, without the content blocker texts.
+     *
+     * @return array<string, mixed>
+     */
+    private static function frontendApiRecordWithoutContentBlockerTexts(): array
+    {
+        return [
+            'identifier' => 'de',
+            'name' => 'Meine Website',
+            'title_consent_modal' => 'Cookies',
+            'description_consent_modal' => 'Wir verwenden Cookies',
+            'primary_btn_text_consent_modal' => 'Alle akzeptieren',
+            'secondary_btn_text_consent_modal' => 'Einstellungen',
+            'primary_btn_role_consent_modal' => 'accept_all',
+            'secondary_btn_role_consent_modal' => 'settings',
+            'title_settings' => 'Einstellungen',
+            'accept_all_btn_settings' => 'Alle akzeptieren',
+            'close_btn_settings' => 'Schließen',
+            'save_btn_settings' => 'Speichern',
+            'reject_all_btn_settings' => 'Alle ablehnen',
+            'col1_header_settings' => 'Name',
+            'col2_header_settings' => 'Domain',
+            'col3_header_settings' => 'Ablauf',
+            'blocks_title' => 'Cookie-Nutzung',
+            'blocks_description' => 'Beschreibung',
+        ];
+    }
+
+    /**
+     * The local frontend that matches frontendApiRecordWithoutContentBlockerTexts().
+     */
+    private function localFrontendWithoutContentBlockerTexts(): CookieFrontend
+    {
+        $frontend = $this->getMockBuilder(CookieFrontend::class)
+            ->onlyMethods(['getUid'])
+            ->getMock();
+        $frontend->method('getUid')->willReturn(3);
+        $frontend->setIdentifier('de');
+        $frontend->setName('Meine Website');
+        $frontend->setTitleConsentModal('Cookies');
+        $frontend->setDescriptionConsentModal('Wir verwenden Cookies');
+        $frontend->setPrimaryBtnTextConsentModal('Alle akzeptieren');
+        $frontend->setSecondaryBtnTextConsentModal('Einstellungen');
+        $frontend->setPrimaryBtnRoleConsentModal('accept_all');
+        $frontend->setSecondaryBtnRoleConsentModal('settings');
+        $frontend->setTitleSettings('Einstellungen');
+        $frontend->setAcceptAllBtnSettings('Alle akzeptieren');
+        $frontend->setCloseBtnSettings('Schließen');
+        $frontend->setSaveBtnSettings('Speichern');
+        $frontend->setRejectAllBtnSettings('Alle ablehnen');
+        $frontend->setCol1HeaderSettings('Name');
+        $frontend->setCol2HeaderSettings('Domain');
+        $frontend->setCol3HeaderSettings('Ablauf');
+        $frontend->setBlocksTitle('Cookie-Nutzung');
+        $frontend->setBlocksDescription('Beschreibung');
+        $frontend->_memorizeCleanState();
+
+        return $frontend;
+    }
+
+    /**
+     * @return array<string, array{0: array<string, mixed>}>
+     */
+    public static function frontendApiRecordWithoutContentBlockerTextsProvider(): array
+    {
+        $missing = self::frontendApiRecordWithoutContentBlockerTexts();
+        $texts = ['content_blocker_load_btn', 'content_blocker_details', 'content_blocker_withdrawal'];
+
+        return [
+            'keys missing (platform from before the fields)' => [$missing],
+            'null (language without the texts)' => [$missing + array_fill_keys($texts, null)],
+            'empty string' => [$missing + array_fill_keys($texts, '')],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('frontendApiRecordWithoutContentBlockerTextsProvider')]
+    public function compareDataReportsNoFrontendUpdateForMissingOrNullContentBlockerTexts(array $apiRecord): void
+    {
+        $localRecord = $this->localFrontendWithoutContentBlockerTexts();
+
+        self::assertTrue($this->comparisonService->compareRecords($localRecord, $apiRecord, 'frontends'));
+        self::assertSame([], $this->comparisonService->compareData([$localRecord], [$apiRecord], 'frontends'));
+    }
+
+    #[Test]
+    public function compareDataReportsNewContentBlockerTextsAsFrontendUpdate(): void
+    {
+        $uriBuilderMock = $this->createMock(UriBuilder::class);
+        $uriBuilderMock->method('buildUriFromRoute')->willReturn('');
+        GeneralUtility::setSingletonInstance(UriBuilder::class, $uriBuilderMock);
+
+        $apiRecord = self::frontendApiRecordWithoutContentBlockerTexts();
+        $apiRecord['content_blocker_load_btn'] = '{service} laden';
+        $apiRecord['content_blocker_details'] = 'Details';
+        $apiRecord['content_blocker_withdrawal'] = 'Sie können Ihre Einwilligung jederzeit in den Cookie-Einstellungen widerrufen.';
+
+        $differences = $this->comparisonService->compareData([$this->localFrontendWithoutContentBlockerTexts()], [$apiRecord], 'frontends');
+
+        self::assertCount(1, $differences);
+        self::assertSame('updated', $differences[0]['status']);
+        self::assertSame(
+            ['contentBlockerLoadBtn', 'contentBlockerDetails', 'contentBlockerWithdrawal'],
+            array_keys($differences[0]['reviews'])
+        );
+        self::assertSame('', $differences[0]['reviews']['contentBlockerLoadBtn']['local']);
+        self::assertSame('{service} laden', $differences[0]['reviews']['contentBlockerLoadBtn']['api']);
     }
 
     #[Test]

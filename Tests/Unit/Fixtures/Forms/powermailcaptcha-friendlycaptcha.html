@@ -1,0 +1,20 @@
+<!--
+  powermail with traw/powermailcaptcha, captchaMethod friendlycaptcha (widget 0.9.8).
+  Source: https://github.com/thomasrawiel/powermailcaptcha/blob/f8112bdfc2270683a2e3d81783b1c848ba09fed9/Resources/Private/Partials/Captcha/Friendlycaptcha.html
+  Fetched: 30.11.2026 through the GitHub API, branch develop, commit f8112bdfc2270683a2e3d81783b1c848ba09fed9.
+  Rendered by hand from the Fluid partial, with useSiteLanguage and the EU endpoint. The
+  widget script is a module from cdn.jsdelivr.net, plus a nomodule fallback.
+-->
+<form data-powermail-validate="data-powermail-validate" enctype="multipart/form-data" name="field" class="powermail_form powermail_form_5" action="/kontakt?cHash=ff66#c37" method="post">
+<div class="powermail_fieldwrap powermail_fieldwrap_type_recaptcha powermail_fieldwrap_captcha  ">
+<div class="powermail_field">
+<script type="module"
+        src="https://cdn.jsdelivr.net/npm/friendly-challenge@0.9.8/widget.module.min.js"
+        async defer></script>
+<script nomodule src="https://cdn.jsdelivr.net/npm/friendly-challenge@0.9.8/widget.min.js"
+        async defer></script>
+<div class="frc-captcha" data-sitekey="FCMTESTSITEKEY01" data-lang="de" data-puzzle-endpoint="https://eu-api.friendlycaptcha.eu/api/v1/puzzle"></div>
+</div>
+</div>
+<input class="powermail_submit" type="submit" value="Send" />
+</form>

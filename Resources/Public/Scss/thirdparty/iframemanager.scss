@@ -1,4 +1,7 @@
-div[data-service], div[data-service]:after, div[data-service]:before {
+// The placeholder of the old markup (<div data-service data-id>). :where() keeps the specificity
+// of these rules as it was, so a site's own overrides still win, and leaves the content blocker
+// markup of the banner library ([data-cf-block]) alone.
+div[data-service]:where(:not([data-cf-block])), div[data-service]:where(:not([data-cf-block])):after, div[data-service]:where(:not([data-cf-block])):before {
   -webkit-box-sizing: border-box;
   box-sizing: border-box;
   float: none;
@@ -20,7 +23,7 @@ div[data-service], div[data-service]:after, div[data-service]:before {
   text-align: left
 }
 
-div[data-service] .c-ld {
+div[data-service]:where(:not([data-cf-block])) .c-ld {
   bottom: 2em;
   right: 2.5em;
   opacity: 0;
@@ -29,7 +32,7 @@ div[data-service] .c-ld {
   transition: opacity .3s ease, visibility .3s ease, transform .3s ease
 }
 
-div[data-service] .c-ld, div[data-service] .c-ld:after {
+div[data-service]:where(:not([data-cf-block])) .c-ld, div[data-service]:where(:not([data-cf-block])) .c-ld:after {
   position: absolute;
   z-index: 1;
   border-radius: 100%;
@@ -37,14 +40,14 @@ div[data-service] .c-ld, div[data-service] .c-ld:after {
   height: 20px
 }
 
-div[data-service] .c-ld::after {
+div[data-service]:where(:not([data-cf-block])) .c-ld::after {
   content: '';
   border: 4px solid #fff;
   border-top: 4px solid transparent;
   animation: spin 1s linear infinite
 }
 
-div[data-service].c-h-n .c-ld {
+div[data-service]:where(:not([data-cf-block])).c-h-n .c-ld {
   opacity: 1;
   visibility: visible;
   transform: translateY(0)
@@ -59,7 +62,7 @@ div[data-service].c-h-n .c-ld {
   }
 }
 
-div[data-service] {
+div[data-service]:where(:not([data-cf-block])) {
   display: inline-block;
   max-width: 100%;
   min-height: 150px;
@@ -69,7 +72,7 @@ div[data-service] {
   background-color: #0b1016
 }
 
-div[data-service] button, div[data-service] h1, div[data-service] h2, div[data-service] h3, div[data-service] input, div[data-service] label {
+div[data-service]:where(:not([data-cf-block])) button, div[data-service]:where(:not([data-cf-block])) h1, div[data-service]:where(:not([data-cf-block])) h2, div[data-service]:where(:not([data-cf-block])) h3, div[data-service]:where(:not([data-cf-block])) input, div[data-service]:where(:not([data-cf-block])) label {
   transition: none;
   animation: none
 }
@@ -79,7 +82,7 @@ div[data-autoscale] {
   width: 100%
 }
 
-div[data-service] .c-nt {
+div[data-service]:where(:not([data-cf-block])) .c-nt {
   color: #fff;
   max-width: 100%;
   height: 100%;
@@ -93,7 +96,7 @@ div[data-service] .c-nt {
   z-index: 2
 }
 
-div[data-service] .c-bg {
+div[data-service]:where(:not([data-cf-block])) .c-bg {
   position: absolute;
   top: 0;
   right: 0;
@@ -104,7 +107,7 @@ div[data-service] .c-bg {
   transition: opacity .3s ease, visibility .3s ease, transform .3s ease
 }
 
-div[data-service] .c-bg::before {
+div[data-service]:where(:not([data-cf-block])) .c-bg::before {
   content: '';
   position: absolute;
   top: 0;
@@ -120,7 +123,7 @@ div[data-service] .c-bg::before {
   background: linear-gradient(14deg, #1e3861 0, rgba(206, 220, 233, .1181022750897234) 100%)
 }
 
-div[data-service] .c-bg-i {
+div[data-service]:where(:not([data-cf-block])) .c-bg-i {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -133,11 +136,11 @@ div[data-service] .c-bg-i {
   transition: opacity .5s ease, transform .5s ease
 }
 
-div[data-service] .c-bg-i.loaded {
+div[data-service]:where(:not([data-cf-block])) .c-bg-i.loaded {
   opacity: 1
 }
 
-div[data-service] .c-tl {
+div[data-service]:where(:not([data-cf-block])) .c-tl {
   display: block;
   margin-bottom: 10px;
   font-size: 1.2em;
@@ -145,17 +148,17 @@ div[data-service] .c-tl {
   text-align: center
 }
 
-div[data-service].c-h-n .c-bg {
+div[data-service]:where(:not([data-cf-block])).c-h-n .c-bg {
   opacity: 1;
   transform: scale(1)
 }
 
-div[data-service].c-h-n .c-nt {
+div[data-service]:where(:not([data-cf-block])).c-h-n .c-nt {
   opacity: 0;
   visibility: hidden
 }
 
-div[data-service] .c-n-c {
+div[data-service]:where(:not([data-cf-block])) .c-n-c {
   display: table;
   height: 100%;
   width: 100%;
@@ -166,7 +169,7 @@ div[data-service] .c-n-c {
   transition: background-color .3s ease, opacity .3s ease
 }
 
-div[data-service] .c-n-t {
+div[data-service]:where(:not([data-cf-block])) .c-n-t {
   display: block;
   font-size: .95em;
   position: relative;
@@ -178,18 +181,18 @@ div[data-service] .c-n-t {
   margin-bottom: 20px
 }
 
-div[data-service] .c-n-a, div[data-service] .c-n-t {
+div[data-service]:where(:not([data-cf-block])) .c-n-a, div[data-service]:where(:not([data-cf-block])) .c-n-t {
   text-align: center
 }
 
-div[data-service] .c-t-cn {
+div[data-service]:where(:not([data-cf-block])) .c-t-cn {
   display: table-cell;
   vertical-align: middle;
   padding: 0 12px;
   transition: opacity .3s ease, transform .3s ease, visibility .3s ease
 }
 
-div[data-service] .c-n-c .c-l-b, div[data-service] .c-n-c .c-la-b {
+div[data-service]:where(:not([data-cf-block])) .c-n-c .c-l-b, div[data-service]:where(:not([data-cf-block])) .c-n-c .c-la-b {
   display: inline-block;
   position: relative;
   padding: 1em;
@@ -207,7 +210,7 @@ div[data-service] .c-n-c .c-l-b, div[data-service] .c-n-c .c-la-b {
   box-shadow: rgba(0, 0, 0, .19) 0 4px 12px
 }
 
-div[data-service] .c-n-c .c-l-b::before {
+div[data-service]:where(:not([data-cf-block])) .c-n-c .c-l-b::before {
   content: '';
   display: block;
   position: absolute;
@@ -220,38 +223,38 @@ div[data-service] .c-n-c .c-l-b::before {
   border-bottom: 7.5px solid transparent
 }
 
-div[data-service] .c-n-c .c-la-b {
+div[data-service]:where(:not([data-cf-block])) .c-n-c .c-la-b {
   margin-left: 1em;
   padding: 1em;
   background: rgba(225, 239, 255, .8);
   color: #0d1f34
 }
 
-div[data-service] .c-n-c .c-la-b:hover {
+div[data-service]:where(:not([data-cf-block])) .c-n-c .c-la-b:hover {
   background: rgba(225, 239, 255, .95)
 }
 
-div[data-service] .c-n-c .c-l-b:hover {
+div[data-service]:where(:not([data-cf-block])) .c-n-c .c-l-b:hover {
   background: rgba(9, 80, 161, .89)
 }
 
-div[data-service] .c-n-c .c-la-b:active {
+div[data-service]:where(:not([data-cf-block])) .c-n-c .c-la-b:active {
   transition: none;
   background: rgba(225, 239, 255, .6)
 }
 
-div[data-service] .c-n-c .c-l-b:active {
+div[data-service]:where(:not([data-cf-block])) .c-n-c .c-l-b:active {
   transition: none;
   box-shadow: 0 0 0 4px rgba(24, 104, 250, .24)
 }
 
-div[data-service].c-h-n .c-t-cn {
+div[data-service]:where(:not([data-cf-block])).c-h-n .c-t-cn {
   opacity: 0;
   visibility: hidden;
   transform: translateY(-10px)
 }
 
-div[data-service] iframe {
+div[data-service]:where(:not([data-cf-block])) iframe {
   position: absolute;
   top: 0;
   left: 0;
@@ -269,19 +272,149 @@ div[data-service] iframe {
   transition: opacity .5s ease
 }
 
-div[data-service].c-h-b iframe {
+div[data-service]:where(:not([data-cf-block])).c-h-b iframe {
   opacity: 1;
   visibility: visible;
   transform: scale(1);
   transition-delay: .1s
 }
 
-div[data-service] .c-n-t a {
+div[data-service]:where(:not([data-cf-block])) .c-n-t a {
   color: #5fb3fb;
   text-decoration: none;
   border-bottom: 1px solid #5fb3fb
 }
 
-div[data-service] .c-n-t a:hover {
+div[data-service]:where(:not([data-cf-block])) .c-n-t a:hover {
   border-color: transparent
+}
+
+// A block of the content blocker stays hidden until consent, also on a site whose own styles
+// give iframes, images or divs a display value that would override [hidden].
+[data-cf-block][hidden] {
+  display: none !important;
+}
+
+// The content blocker placeholder (iframemanager.js, buildPlaceholder()), in front of an
+// <iframe data-cf-block="iframe" hidden>. Every value is set here, so the site's own styles for
+// p and button do not change it. Contrast: white on #0b1016 and on #0066db, the outline of
+// :focus-visible white with a blue ring, visible on light and dark pages.
+.cf-ph {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6em;
+  max-width: 100%;
+  min-height: 150px;
+  margin: 0;
+  padding: 1.25em;
+  overflow: hidden;
+  background-color: #0b1016;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: center;
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  > :not(.cf-ph__bg) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.cf-ph__bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+
+  &.loaded {
+    opacity: 0.3;
+  }
+}
+
+.cf-ph__title, .cf-ph__notice, .cf-ph__withdrawal {
+  margin: 0;
+  max-width: 36em;
+  padding: 0;
+  color: #fff;
+}
+
+.cf-ph__title {
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
+.cf-ph__notice {
+  font-size: 0.9em;
+}
+
+.cf-ph__withdrawal {
+  font-size: 0.8em;
+}
+
+.cf-ph__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5em;
+  margin: 0.4em 0 0;
+}
+
+.cf-ph__load, .cf-ph__details {
+  display: inline-block;
+  margin: 0;
+  padding: 0.7em 1.1em;
+  border: 2px solid #0066db;
+  border-radius: 0.25em;
+  font-family: inherit;
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: none;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.cf-ph__load {
+  background: #0066db;
+  color: #fff;
+
+  &:hover {
+    background: #0052b0;
+    border-color: #0052b0;
+  }
+}
+
+.cf-ph__details {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.75);
+  color: #fff;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+
+.cf-ph__load:focus-visible, .cf-ph__details:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #0066db;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-ph__bg, .cf-ph__load, .cf-ph__details {
+    transition: none;
+  }
 }

@@ -1,0 +1,19 @@
+<!--
+  powermail with traw/powermailcaptcha, captchaMethod recaptcha3.
+  Source: https://github.com/thomasrawiel/powermailcaptcha/blob/f8112bdfc2270683a2e3d81783b1c848ba09fed9/Resources/Private/Partials/Captcha/Recaptcha3.html
+  Fetched: 30.11.2026 through the GitHub API, branch develop, commit f8112bdfc2270683a2e3d81783b1c848ba09fed9.
+  Rendered by hand from the Fluid partial. api.js?render= and recaptcha3.js come through the
+  AssetCollector (f:asset.script), so the form has only #powermail-gRecaptcha and the field
+  g-recaptcha-response, no class g-recaptcha.
+-->
+<form data-powermail-validate="data-powermail-validate" enctype="multipart/form-data" name="field" class="powermail_form powermail_form_2" action="/anfrage?tx_powermail_pi1%5Baction%5D=create&amp;cHash=cc33#c34" method="post">
+<div class="powermail_fieldwrap powermail_fieldwrap_type_input powermail_fieldwrap_email"><label for="powermail_field_email" class="powermail_label">E-Mail</label><div class="powermail_field"><input class="powermail_input" id="powermail_field_email" type="email" name="tx_powermail_pi1[field][email]" value="" /></div></div>
+<div class="powermail_fieldwrap powermail_fieldwrap_type_recaptcha powermail_fieldwrap_captcha  ">
+<div class="powermail_field">
+<div id="powermail-gRecaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI" data-action="homepage">
+    <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response" />
+</div>
+</div>
+</div>
+<div class="powermail_fieldwrap powermail_fieldwrap_type_submit"><div class="powermail_field"><input class="powermail_submit" type="submit" value="Send" /></div></div>
+</form>

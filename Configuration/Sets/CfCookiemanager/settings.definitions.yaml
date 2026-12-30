@@ -128,6 +128,13 @@ settings:
     type: bool
     default: false
 
+  plugin.tx_cfcookiemanager_cookiefrontend.frontend.content_blocker_enabled:
+    label: 'Content blocker'
+    description: 'Holds back iframes, forms with a captcha and content marked with data-cf-block until the visitor agrees. Off keeps the previous iframe placeholder. Clear all caches after switching.'
+    category: CodingFreaksCookieManager.frontend
+    type: bool
+    default: false
+
   plugin.tx_cfcookiemanager_cookiefrontend.frontend.allow_data_collection:
     label: 'Allow Data Collection'
     description: 'If active the usage data is shared with OpenTelemetry for this module.'

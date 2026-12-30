@@ -186,6 +186,18 @@
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookiefrontend.blocks_description" resname="tx_cfcookiemanager_domain_model_cookiefrontend.blocks_description">
 				<source>Blocks Description</source>
 			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookiefrontend.palette.contentBlocker" resname="tx_cfcookiemanager_domain_model_cookiefrontend.palette.contentBlocker">
+				<source>Content blocker placeholder</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_load_btn" resname="tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_load_btn">
+				<source>Load button</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_details" resname="tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_details">
+				<source>Details button</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_withdrawal" resname="tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_withdrawal">
+				<source>Withdrawal hint</source>
+			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookiefrontend.custombutton" resname="tx_cfcookiemanager_domain_model_cookiefrontend.custombutton">
 				<source>Custombutton</source>
 			</trans-unit>
@@ -475,6 +487,15 @@
 			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookiefrontend.blocks_description.description" resname="tx_cfcookiemanager_domain_model_cookiefrontend.blocks_description.description">
 				<source>Default description text shown in service block in the Settings Modal</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_load_btn.description" resname="tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_load_btn.description">
+				<source>Shown in the placeholder of a blocked iframe when the service has no load text of its own. {service} becomes the service name.</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_details.description" resname="tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_details.description">
+				<source>Opens the cookie settings at the service.</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_withdrawal.description" resname="tx_cfcookiemanager_domain_model_cookiefrontend.content_blocker_withdrawal.description">
+				<source>Tells the visitor in the placeholder how to withdraw consent.</source>
 			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookiefrontend.custombutton.description" resname="tx_cfcookiemanager_domain_model_cookiefrontend.custombutton.description">
 				<source>Enable to use a custom HTML button instead of the default "Manage cookie settings" trigger button. @deprecated please use extbase templates in future. (see e.g. https://github.com/eibiflo/cf_cookiemanager_uikit)</source>

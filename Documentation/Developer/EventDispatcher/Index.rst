@@ -59,3 +59,32 @@ The `ClassifyContent` event listener handles the `ClassifyContentEvent` and perf
 
 .. Tip::
     Please note that you need to replace: YourVendor\YourSitepackage\ with the correct namespaces for your extension.
+
+
+ClassifyFormEvent
+-----------------
+
+With :guilabel:`Content blocker` on, ``ClassifyFormEvent`` is dispatched for every form of a
+page, after the built-in captcha detection. Skipped are forms inside a ``data-cf-block`` block
+and forms with ``data-script-blocking-disabled="true"``. Name the service the whole form waits for with
+``setServiceIdentifier()``, or pass ``null`` to leave the form as it is. The form is held back only if the banner knows the
+service and the visitor can decline it.
+
+.. code-block:: php
+
+    namespace YourVendor\YourSitepackage\EventListener;
+
+    use CodingFreaks\CfCookiemanager\Event\ClassifyFormEvent;
+
+    final class ClassifyForm
+    {
+        public function __invoke(ClassifyFormEvent $event): void
+        {
+            // getFormHtml() is read only, getMarkers() lists the captcha markers found
+            if (str_contains($event->getFormHtml(), 'my-captcha')) {
+                $event->setServiceIdentifier('mycaptcha');
+            }
+        }
+    }
+
+Register it like the listener above (tag ``event.listener``).

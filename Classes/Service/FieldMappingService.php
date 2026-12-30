@@ -162,6 +162,20 @@ final class FieldMappingService
                 'special' => 'strip-tags',
                 'mapping' => 'blocks_description',
             ],
+            // A platform from before these fields leaves the key out, and a language without the
+            // text may send null: both stay '' locally, so neither shows up as a change
+            'contentBlockerLoadBtn' => [
+                'special' => 'null-or-empty',
+                'mapping' => 'content_blocker_load_btn',
+            ],
+            'contentBlockerDetails' => [
+                'special' => 'null-or-empty',
+                'mapping' => 'content_blocker_details',
+            ],
+            'contentBlockerWithdrawal' => [
+                'special' => 'null-or-empty',
+                'mapping' => 'content_blocker_withdrawal',
+            ],
         ];
     }
 
