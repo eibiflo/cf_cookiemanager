@@ -10,7 +10,8 @@ use CodingFreaks\CfCookiemanager\Utility\AssetFileUtility;
 use TYPO3\CMS\Core\Core\Environment;
 
 /**
- * Builds the one script that has to run before the visitor's choice: the vendor placeholders.
+ * Builds the one script that has to run before the visitor's choice: the Consent Mode v2
+ * default (ConsentModeService, only when switched on) and the vendor placeholders.
  *
  * Some vendor scripts are called by other page code while the banner still holds
  * the vendor script back. Contact Form 7 and similar form plugins call
@@ -44,18 +45,29 @@ final class BeforeChoiceService
 
     public function __construct(
         private readonly CookieCartegoriesRepository $cookieCartegoriesRepository,
+        private readonly ConsentModeService $consentModeService,
     ) {}
 
     /**
      * Every part of the script before the choice, in the order it has to run, each one wrapped.
      *
+     * The Consent Mode v2 default comes first, ahead of the vendor placeholders: Google tags
+     * read the default when they start (ConsentModeService). It is there only when the site
+     * switched Consent Mode on.
+     *
      * @param array<int> $storages Storage page IDs
      * @param int $langId Language ID
+     * @param array<string, mixed> $frontendConfig ExtensionConfigurationService::getAll() of the site
      * @return list<string> The wrapped parts, empty when nothing has to run before the choice
      */
-    public function buildParts(array $storages, int $langId): array
+    public function buildParts(array $storages, int $langId, array $frontendConfig = []): array
     {
         $parts = [];
+
+        $consentModeDefault = $this->consentModeService->buildDefaultScript($storages, $langId, $frontendConfig);
+        if ($consentModeDefault !== '') {
+            $parts[] = $this->wrapPart($consentModeDefault);
+        }
 
         foreach ($this->collectVendorPlaceholders($storages, $langId) as $code) {
             $parts[] = $this->wrapPart($code);
@@ -69,10 +81,11 @@ final class BeforeChoiceService
      *
      * @param array<int> $storages Storage page IDs
      * @param int $langId Language ID
+     * @param array<string, mixed> $frontendConfig ExtensionConfigurationService::getAll() of the site
      */
-    public function buildScript(array $storages, int $langId): string
+    public function buildScript(array $storages, int $langId, array $frontendConfig = []): string
     {
-        return implode("\n", $this->buildParts($storages, $langId));
+        return implode("\n", $this->buildParts($storages, $langId, $frontendConfig));
     }
 
     /**
@@ -84,11 +97,12 @@ final class BeforeChoiceService
      *
      * @param array<int> $storages Storage page IDs
      * @param int $langId Language ID
+     * @param array<string, mixed> $frontendConfig ExtensionConfigurationService::getAll() of the site
      * @return string|null The path relative to the public path, or null
      */
-    public function publish(array $storages, int $langId): ?string
+    public function publish(array $storages, int $langId, array $frontendConfig = []): ?string
     {
-        $script = $this->buildScript($storages, $langId);
+        $script = $this->buildScript($storages, $langId, $frontendConfig);
         $relativePath = self::ASSET_DIRECTORY . $this->buildFileName($storages, $langId);
         $absolutePath = Environment::getPublicPath() . '/' . $relativePath;
 

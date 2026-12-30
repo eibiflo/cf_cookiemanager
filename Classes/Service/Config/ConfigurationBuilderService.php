@@ -7,6 +7,7 @@ namespace CodingFreaks\CfCookiemanager\Service\Config;
 use CodingFreaks\CfCookiemanager\Domain\Model\CookieFrontend;
 use CodingFreaks\CfCookiemanager\Domain\Repository\CookieFrontendRepository;
 use CodingFreaks\CfCookiemanager\Service\Frontend\ConsentConfigurationService;
+use CodingFreaks\CfCookiemanager\Service\Frontend\ConsentModeService;
 use CodingFreaks\CfCookiemanager\Service\Frontend\ExternalScriptService;
 use CodingFreaks\CfCookiemanager\Service\Frontend\IframeManagerService;
 use CodingFreaks\CfCookiemanager\Service\Frontend\TrackingService;
@@ -49,6 +50,7 @@ final class ConfigurationBuilderService
         private readonly AssetCollector $assetCollector,
         private readonly LoggerInterface $logger,
         private readonly LinkService $linkService,
+        private readonly ConsentModeService $consentModeService,
     ) {}
 
     /**
@@ -119,7 +121,7 @@ final class ConfigurationBuilderService
         $config .= 'manager = iframemanager(); ' . $iframeConfig . ' ';
 
         // Add onAccept and onChange callbacks
-        $config .= $this->buildConsentCallbacks($storages, $langId);
+        $config .= $this->buildConsentCallbacks($storages, $langId, $this->getFrontendConfig($request));
 
         // Add tracking callback if enabled
         $config .= $this->buildTrackingCallback($extensionConfig, $trackingUrl);
@@ -139,8 +141,10 @@ final class ConfigurationBuilderService
      * consent.js calls onBeforeScripts right before it revives the page scripts
      * (type="text/plain" with data-service), on every page view with a valid choice and whenever
      * a choice is stored. Both onAccept and onChange run after those scripts. The order is
-     * therefore: content blocker sync, page scripts, opt-in code. So a widget script finds its
-     * frame released.
+     * therefore: Consent Mode update, content blocker sync, page scripts, opt-in code. So neither
+     * a Google tag in the page HTML nor a service's opt-in code runs ahead of the signal, and a
+     * widget script finds its frame released. The update is sent once per page view or choice,
+     * only here: every onAccept and onChange is preceded by exactly one onBeforeScripts.
      *
      * The return value of the content blocker sync tells consent.js to reload the page after a
      * released content block was withdrawn. A withdrawn iframe is blocked again
@@ -148,13 +152,21 @@ final class ConfigurationBuilderService
      *
      * @param array<int> $storages Storage page IDs
      * @param int $langId Language ID
+     * @param array<string, mixed> $frontendConfig ExtensionConfigurationService::getAll() of the site
      */
-    public function buildConsentCallbacks(array $storages, int $langId): string
+    public function buildConsentCallbacks(array $storages, int $langId, array $frontendConfig): string
     {
         $optInConfig = $this->consentConfigurationService->buildOptInConfiguration($storages, $langId);
         $config = '';
+        $beforeScripts = '';
 
-        $beforeScripts = " return !!(manager && typeof manager.syncContentBlocks === 'function' && manager.syncContentBlocks(cookie));";
+        $consentModeUpdate = $this->consentModeService->buildUpdateFunction($storages, $langId, $frontendConfig);
+        if ($consentModeUpdate !== '') {
+            $config .= 'var cf_consent_mode_update = ' . $consentModeUpdate . ';';
+            $beforeScripts .= ' cf_consent_mode_update();';
+        }
+
+        $beforeScripts .= " return !!(manager && typeof manager.syncContentBlocks === 'function' && manager.syncContentBlocks(cookie));";
         $config .= 'cf_cookieconfig.onBeforeScripts = function(cookie){' . $beforeScripts . ' };';
         $config .= 'cf_cookieconfig.onAccept = function(){ ' . $optInConfig . ' };';
         $config .= 'cf_cookieconfig.onChange = function(cookie, changed_preferences){ ' . $optInConfig . ' };';

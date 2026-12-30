@@ -337,5 +337,6 @@ Fields:
 
    ExampleServices/Index
    GoogleConsentMode/Index
+   LegacyConsentMode/Index
 
 

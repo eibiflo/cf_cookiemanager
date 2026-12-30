@@ -12,6 +12,7 @@ Key features
 * Script Blocker / Script Management
 * Lazy Load Iframes and Divs for Thirdparty Content
 * Content blocker: forms with a captcha and your own markup wait for consent
+* Google Consent Mode v2 (Basic), built in
 * Easy custom Implementation
 * Standalone (no external dependencies needed)
 * Support for multi language (Currently 9 Languages Preconfigured per API)

@@ -131,6 +131,12 @@ All settings
           agrees. Off keeps the previous iframe placeholder. The setup wizard of a new
           installation switches it on. Clear all caches after switching. See
           :ref:`content-blocks`.
+    *   - ``consent_mode_enabled``
+        - bool
+        - ``false``
+        - :guilabel:`Google Consent Mode v2`. Sends the visitor's choice to Google, Microsoft UET
+          and Clarity. The four signals it sends are denied until the visitor agrees. See
+          :doc:`/Configuration/CookieServices/GoogleConsentMode/Index`.
     *   - ``allow_data_collection``
         - bool
         - ``false``

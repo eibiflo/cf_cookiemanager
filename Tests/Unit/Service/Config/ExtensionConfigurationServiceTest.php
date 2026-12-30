@@ -405,6 +405,24 @@ final class ExtensionConfigurationServiceTest extends UnitTestCase
     }
 
     /**
+     * Without consent_mode_enabled in KNOWN_KEYS the switch is never read and Consent Mode
+     * stays off, whatever the site sets.
+     */
+    #[Test]
+    public function consentModeSwitchIsReadableFromSiteSettings(): void
+    {
+        $siteMock = $this->createSiteMockWithSets([
+            'plugin.tx_cfcookiemanager_cookiefrontend.frontend.consent_mode_enabled' => true,
+        ]);
+
+        $this->siteFinderMock->method('getSiteByRootPageId')
+            ->with(1)
+            ->willReturn($siteMock);
+
+        self::assertTrue($this->subject->get(1, 'consent_mode_enabled'));
+    }
+
+    /**
      * Without content_blocker_enabled in KNOWN_KEYS the switch is never read, the content
      * blocker stays off and iframes keep the markup of version 2.2.
      */

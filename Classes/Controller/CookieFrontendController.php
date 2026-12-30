@@ -128,7 +128,7 @@ class CookieFrontendController extends ActionController
                 );
             }
 
-            $this->includeBeforeChoiceScript($storages, $langId);
+            $this->includeBeforeChoiceScript($storages, $langId, $constantConfig);
 
             $this->view->assign('frontendSettings', $frontend);
         }
@@ -148,10 +148,11 @@ class CookieFrontendController extends ActionController
      * a concatenated file would lose the data attribute and its place on top.
      *
      * @param array<int> $storages Storage page IDs
+     * @param array<string, mixed> $frontendConfig ExtensionConfigurationService::getAll() of the site
      */
-    private function includeBeforeChoiceScript(array $storages, int $langId): void
+    private function includeBeforeChoiceScript(array $storages, int $langId, array $frontendConfig): void
     {
-        $path = $this->beforeChoiceService->publish($storages, $langId);
+        $path = $this->beforeChoiceService->publish($storages, $langId, $frontendConfig);
         if ($path === null) {
             return;
         }

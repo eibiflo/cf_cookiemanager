@@ -135,6 +135,13 @@ settings:
     type: bool
     default: false
 
+  plugin.tx_cfcookiemanager_cookiefrontend.frontend.consent_mode_enabled:
+    label: 'Google Consent Mode v2'
+    description: 'Sends the visitor''s choice to Google, Microsoft UET and Clarity. All signals are denied until the visitor agrees.'
+    category: CodingFreaksCookieManager.frontend
+    type: bool
+    default: false
+
   plugin.tx_cfcookiemanager_cookiefrontend.frontend.allow_data_collection:
     label: 'Allow Data Collection'
     description: 'If active the usage data is shared with OpenTelemetry for this module.'

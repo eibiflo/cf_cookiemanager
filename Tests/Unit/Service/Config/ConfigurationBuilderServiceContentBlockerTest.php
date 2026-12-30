@@ -9,6 +9,7 @@ use CodingFreaks\CfCookiemanager\Domain\Repository\CookieFrontendRepository;
 use CodingFreaks\CfCookiemanager\Service\Config\ConfigurationBuilderService;
 use CodingFreaks\CfCookiemanager\Service\Config\ExtensionConfigurationService;
 use CodingFreaks\CfCookiemanager\Service\Frontend\ConsentConfigurationService;
+use CodingFreaks\CfCookiemanager\Service\Frontend\ConsentModeService;
 use CodingFreaks\CfCookiemanager\Service\Frontend\ExternalScriptService;
 use CodingFreaks\CfCookiemanager\Service\Frontend\IframeManagerService;
 use CodingFreaks\CfCookiemanager\Service\Frontend\TrackingService;
@@ -44,6 +45,7 @@ final class ConfigurationBuilderServiceContentBlockerTest extends UnitTestCase
             $this->createStub(AssetCollector::class),
             $this->createStub(LoggerInterface::class),
             $this->createStub(LinkService::class),
+            $this->unusedCollaborator(ConsentModeService::class),
         );
     }
 

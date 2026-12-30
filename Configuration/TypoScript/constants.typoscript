@@ -55,6 +55,9 @@ plugin.tx_cfcookiemanager_cookiefrontend {
         # cat=plugin.tx_cfcookiemanager_cookiefrontend/scriptblocker; type=boolean; label=Content blocker: Holds back iframes, forms with a captcha and content marked with data-cf-block until the visitor agrees. Off keeps the previous iframe placeholder. Clear all caches after switching.
         content_blocker_enabled = 0
 
+        # cat=plugin.tx_cfcookiemanager_cookiefrontend/settings; type=boolean; label=Google Consent Mode v2: Sends the visitor's choice to Google, Microsoft UET and Clarity tags. All signals are denied until the visitor agrees. Only services from the CodingFreaks catalogue send a signal.
+        consent_mode_enabled = 0
+
         # cat=plugin.tx_cfcookiemanager_cookiefrontend/settings; type=boolean; label=Allow Data Collection: If active the usage data is shared with OpenTelemetry for this module.
         allow_data_collection = 0
 

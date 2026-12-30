@@ -8,6 +8,7 @@ use CodingFreaks\CfCookiemanager\Domain\Model\CookieCartegories;
 use CodingFreaks\CfCookiemanager\Domain\Model\CookieService;
 use CodingFreaks\CfCookiemanager\Domain\Repository\CookieCartegoriesRepository;
 use CodingFreaks\CfCookiemanager\Service\Frontend\BeforeChoiceService;
+use CodingFreaks\CfCookiemanager\Service\Frontend\ConsentModeService;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Core\Environment;
@@ -31,7 +32,7 @@ final class BeforeChoiceServiceTest extends UnitTestCase
         }
         $method->willReturn($categories);
 
-        return new BeforeChoiceService($repository);
+        return new BeforeChoiceService($repository, new ConsentModeService($repository));
     }
 
     private function service(string $identifier, string $preConsentCode): CookieService
@@ -151,6 +152,51 @@ final class BeforeChoiceServiceTest extends UnitTestCase
         file_put_contents($absolutePath, "try {\nwindow.old = 1;\n} catch (e) {}");
 
         self::assertNull($subject->publish($storages, 0));
+        self::assertFileDoesNotExist($absolutePath);
+    }
+
+    #[Test]
+    public function consentModeSwitchedOffAddsNoPart(): void
+    {
+        $subject = $this->subjectWithCategories([
+            $this->category('analytics', $this->service('googleanalytics', '')),
+        ]);
+
+        self::assertSame([], $subject->buildParts([1], 0, ['consent_mode_enabled' => false]));
+    }
+
+    #[Test]
+    public function consentModeDefaultIsTheFirstPartAheadOfTheVendorPlaceholders(): void
+    {
+        $subject = $this->subjectWithCategories([
+            $this->category('security', $this->service('googlerecaptcha', 'window.a = 1;')),
+            $this->category('analytics', $this->service('googleanalytics', '')),
+        ]);
+
+        $parts = $subject->buildParts([1], 0, ['consent_mode_enabled' => true]);
+
+        self::assertCount(2, $parts);
+        self::assertStringStartsWith("try {\n/*\n * Consent Mode v2 default", $parts[0]);
+        self::assertStringContainsString("window.gtag('consent', 'default', google);", $parts[0]);
+        self::assertStringContainsString('"signalMap":{"googleanalytics":', $parts[0]);
+        self::assertStringEndsWith("\n} catch (e) {}", $parts[0]);
+        self::assertSame("try {\nwindow.a = 1;\n} catch (e) {}", $parts[1]);
+    }
+
+    /**
+     * Switched on, the default has to run even when no service carries a placeholder and no
+     * service grants a signal: Google tags added by hand still read the denied default.
+     */
+    #[Test]
+    public function consentModeSwitchedOnPublishesTheFileWithoutAnyPlaceholder(): void
+    {
+        $storages = [987656];
+        $subject = $this->subjectWithCategories([$this->category('analytics', $this->service('matomo', ''))]);
+        $absolutePath = Environment::getPublicPath() . '/' . BeforeChoiceService::ASSET_DIRECTORY . $subject->buildFileName($storages, 0);
+
+        self::assertNotNull($subject->publish($storages, 0, ['consent_mode_enabled' => true]));
+        self::assertStringContainsString("'consent', 'default'", (string)file_get_contents($absolutePath));
+        self::assertNull($subject->publish($storages, 0, ['consent_mode_enabled' => false]));
         self::assertFileDoesNotExist($absolutePath);
     }
 }
