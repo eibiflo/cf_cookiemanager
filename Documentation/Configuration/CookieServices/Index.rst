@@ -159,6 +159,7 @@ Script Configuration
 OptInCode :guilabel:`opt_in_code` is executed when the user accepts the service.
 By default, some services do not have an OptInCode as cookie management happens automatically based on the assigned cookies.
 This code is only needed to execute additional JavaScript when the user accepts the service.
+In a required category the code runs after the visitor's first choice, whatever they choose, and on every later page view. It does not run before the first choice.
 
 OptOutCode :guilabel:`opt_out_code` is executed when the user block the service.
 By default, some services do not have an OptOutCode as cookie management happens automatically based on the assigned cookies.

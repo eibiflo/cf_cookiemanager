@@ -294,6 +294,11 @@ final class ConsentConfigurationService
 
     /**
      * Build opt-in/opt-out code for a single service.
+     *
+     * The code of a service runs in its own try block, as in the banner library: what it throws
+     * belongs to that service. Without it the services after it never start, the banner forgets
+     * that a choice was made, and a withdrawal does not reload the page. The console names the
+     * service.
      */
     private function buildServiceOptInCode(CookieService $service): string
     {
@@ -304,12 +309,13 @@ final class ConsentConfigurationService
         $optInCode = $this->variableReplacer->replaceFromObjects($service->getOptInCode() ?? '', $variables);
 
         return sprintf(
-            "\n  if(!cc.allowedCategory('%s')){\n     manager.rejectService('%s');\n     %s\n  }else{\n     manager.acceptService('%s');\n     %s\n  }",
+            "\n  try{\n  if(!cc.allowedCategory('%s')){\n     manager.rejectService('%s');\n     %s\n  }else{\n     manager.acceptService('%s');\n     %s\n  }\n  }catch(cf_error){ console.error('CookieConsent: error in the code of service %s', cf_error); }",
             $identifier,
             $identifier,
             $optOutCode,
             $identifier,
-            $optInCode
+            $optInCode,
+            $identifier
         );
     }
 
