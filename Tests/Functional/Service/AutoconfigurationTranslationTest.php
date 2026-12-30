@@ -70,17 +70,18 @@ final class AutoconfigurationTranslationTest extends FunctionalTestCase
     {
         $this->con->insert('tx_cfcookiemanager_domain_model_cookie', [
             'uid' => 500, 'pid' => 1, 'sys_language_uid' => 0, 'name' => 'YSC', 'domain' => '.youtube.com',
-            'path' => '/', 'expiry' => 0, 'service_identifier' => 'youtube',
+            'path' => '/', 'expiry' => 0, 'lifetime' => 1800, 'service_identifier' => 'youtube',
         ]);
 
         $this->invoke('linkTranslatedCookieToService', 42, 500);
         $this->invoke('linkTranslatedCookieToService', 42, 500);
 
-        $translations = $this->con->select(['uid', 'sys_language_uid', 'l10n_parent', 'name', 'domain'], 'tx_cfcookiemanager_domain_model_cookie', ['l10n_parent' => 500])->fetchAllAssociative();
+        $translations = $this->con->select(['uid', 'sys_language_uid', 'l10n_parent', 'name', 'domain', 'lifetime'], 'tx_cfcookiemanager_domain_model_cookie', ['l10n_parent' => 500])->fetchAllAssociative();
         self::assertCount(1, $translations);
         self::assertSame(1, (int)$translations[0]['sys_language_uid']);
         self::assertSame('YSC', $translations[0]['name']);
         self::assertSame('.youtube.com', $translations[0]['domain']);
+        self::assertSame(1800, (int)$translations[0]['lifetime']);
 
         $links = $this->con->select(['uid_local', 'uid_foreign'], 'tx_cfcookiemanager_cookieservice_cookie_mm')->fetchAllAssociative();
         self::assertSame([['uid_local' => 102, 'uid_foreign' => (int)$translations[0]['uid']]], $this->ints($links));

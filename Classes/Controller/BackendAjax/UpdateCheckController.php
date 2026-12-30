@@ -9,9 +9,11 @@ use CodingFreaks\CfCookiemanager\Domain\Repository\CookieFrontendRepository;
 use CodingFreaks\CfCookiemanager\Domain\Repository\CookieRepository;
 use CodingFreaks\CfCookiemanager\Domain\Repository\CookieServiceRepository;
 use CodingFreaks\CfCookiemanager\Service\ComparisonService;
+use CodingFreaks\CfCookiemanager\Service\CookieLifetimeImportService;
 use CodingFreaks\CfCookiemanager\Service\InsertService;
 use CodingFreaks\CfCookiemanager\Service\SiteService;
 use CodingFreaks\CfCookiemanager\Service\TransformationService;
+use CodingFreaks\CfCookiemanager\Utility\CookieLifetimeUtility;
 use CodingFreaks\CfCookiemanager\Service\Sync\ApiClientService;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -44,6 +46,7 @@ final class UpdateCheckController
         private readonly InsertService $insertService,
         private readonly SiteService $siteService,
         private readonly TransformationService $transformationService,
+        private readonly CookieLifetimeImportService $cookieLifetimeImportService,
     ) {}
 
     /**
@@ -92,6 +95,7 @@ final class UpdateCheckController
         $languages = $this->siteService->getPreviewLanguages((int)$storageUid, $this->getBackendUser());
         $changes = [];
         $languageMap = [];
+        $apiCookies = [];
 
         foreach ($languages as $langKey => $language) {
             $mappingArray = [
@@ -138,12 +142,17 @@ final class UpdateCheckController
                     $apiEndpoint
                 );
             }
+            $apiCookies = $mappingArray['api']['cookie'];
         }
+
+        // Over all languages at once, the API sends the same lifetime for each of them
+        $missingLifetimes = $this->cookieLifetimeImportService->countMissing((int)$storageUid, $apiCookies);
 
 
         $response->getBody()->write(json_encode(
             [
-                'updatesAvailable' => $this->checkForUpdates($changes),
+                'updatesAvailable' => $missingLifetimes > 0 || $this->checkForUpdates($changes),
+                'missingLifetimes' => $missingLifetimes,
                 'changes' => $changes,
                 'languages' => $languageMap
             ]
@@ -199,6 +208,9 @@ final class UpdateCheckController
             if ($mapping !== null && $this->comparisonService->getSpecialHandlingType($mapping) === 'int-to-bool') {
                 $values['api'] = $this->transformationService->normalizeFlagForStorage($values['api']);
             }
+            if ($field === 'lifetime') {
+                $values['api'] = CookieLifetimeUtility::normalize($values['api']);
+            }
 
             $updateData[$snakeCaseField] = $values['api']; // Use the API value for the update
         }
@@ -223,6 +235,35 @@ final class UpdateCheckController
         return $response;
     }
 
+
+    /**
+     * Fills in the lifetime of every cookie that has none, in all languages.
+     *
+     * @param ServerRequestInterface $request The server request with "storageUid" and "endPointURL"
+     * @return ResponseInterface The number of changed records or an error
+     */
+    public function fillLifetimesAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $parsedBody = $request->getParsedBody();
+        $storageUid = (int)($parsedBody['storageUid'] ?? 0);
+        $endPointURL = (string)($parsedBody['endPointURL'] ?? '');
+
+        if ($storageUid === 0 || $endPointURL === '') {
+            $result = ['fillSuccess' => false, 'error' => LocalizationUtility::translate(self::LANG_MODULE . 'error.request')];
+            $status = 400;
+        } else {
+            $apiCookies = $this->apiClientService->fetchFromEndpoint('cookie', 'en', $endPointURL);
+            $result = $apiCookies === []
+                ? ['fillSuccess' => false, 'error' => 'API Endpoint error or not reachable, maybe firewall issues or changed Endpoint, check your Cookie Settings Configuration in Extension Settings']
+                : ['fillSuccess' => true, 'filled' => $this->cookieLifetimeImportService->fill($storageUid, $apiCookies)];
+            $status = 200;
+        }
+
+        $response = $this->responseFactory->createResponse($status)->withHeader('Content-Type', 'application/json; charset=utf-8');
+        $response->getBody()->write(json_encode($result, JSON_THROW_ON_ERROR));
+
+        return $response;
+    }
 
     /**
      * Inserts a dataset into the local database based if new.

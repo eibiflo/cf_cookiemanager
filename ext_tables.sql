@@ -6,6 +6,8 @@ CREATE TABLE tx_cfcookiemanager_domain_model_cookie (
 	path varchar(255) NOT NULL DEFAULT '',
 	description text NOT NULL,
 	expiry int(11) NOT NULL DEFAULT '0',
+	lifetime int(11) DEFAULT NULL,
+	lifetime_text varchar(255) NOT NULL DEFAULT '',
 	is_regex smallint(1) unsigned NOT NULL DEFAULT '0',
 	service_identifier varchar(255) NOT NULL DEFAULT '',
     exclude_from_update int(11) unsigned NOT NULL DEFAULT '0',

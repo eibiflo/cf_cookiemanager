@@ -199,6 +199,47 @@ function bindInsertButton(listItem, item, languageKey) {
 }
 
 /**
+ * Creates the line that fills in all missing cookie lifetimes with one click
+ * @param {number} missing - The number of cookie records without a lifetime
+ * @returns {HTMLElement} The line with its button
+ */
+function createLifetimeNotice(missing) {
+    const notice = document.createElement('div');
+    notice.className = 'cf-cookiemanager-change-list-item cf-cookiemanager-lifetimes';
+    notice.innerHTML = `
+        <div>${lll('js.updateCheck.lifetimes', missing)}</div>
+        <div class="cf-cookiemanager-buttons">
+            <button class="cf-cookiemanager-update cf-cookiemanager-fill-lifetimes">${lll('js.updateCheck.fillLifetimes')}</button>
+        </div>
+    `;
+
+    const button = notice.querySelector('.cf-cookiemanager-fill-lifetimes');
+    new RegularEvent('click', async function() {
+        const buttonState = replaceButton(button);
+        const { cfStorage, cfEndpoint } = document.querySelector('#cf-start-update-check').dataset;
+
+        try {
+            const result = await ajaxPost('cfcookiemanager_filllifetimes', {
+                storageUid: cfStorage,
+                endPointURL: cfEndpoint
+            });
+            if (!result.fillSuccess) {
+                showWarning(lll('js.updateCheck.datasetWarning'), result.error);
+                buttonState.setText(lll('js.updateCheck.tryAgain'));
+                return;
+            }
+            notice.remove();
+            showSuccess(lll('js.updateCheck.lifetimesFilled'), lll('js.updateCheck.lifetimesFilledMsg', result.filled));
+        } catch (error) {
+            console.error('Error filling in the lifetimes:', error);
+            buttonState.setError(lll('js.error'));
+        }
+    }).bindTo(button);
+
+    return notice;
+}
+
+/**
  * Processes and displays the changes result
  * @param {Object} result - The API result containing changes
  */
@@ -222,6 +263,10 @@ function processChanges(result) {
             </div>
         </div>
     `;
+
+    if (result.missingLifetimes > 0) {
+        changesContainer.appendChild(createLifetimeNotice(result.missingLifetimes));
+    }
 
     const changes = result.changes;
 

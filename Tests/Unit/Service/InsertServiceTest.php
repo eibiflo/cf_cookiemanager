@@ -8,6 +8,7 @@ use CodingFreaks\CfCookiemanager\Domain\Repository\CookieServiceRepository;
 use CodingFreaks\CfCookiemanager\Service\FieldMappingService;
 use CodingFreaks\CfCookiemanager\Service\InsertService;
 use CodingFreaks\CfCookiemanager\Service\TransformationService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -51,5 +52,38 @@ final class InsertServiceTest extends UnitTestCase
         self::assertSame('Example', $inserted['name']);
         self::assertSame('', $inserted['pre_consent_code']);
         self::assertSame('', $inserted['opt_in_code']);
+    }
+
+    public static function lifetimeProvider(): array
+    {
+        return [
+            'JSON of the setup wizard' => [1800, 1800],
+            'form data of the update check' => ['1800', 1800],
+            'session' => ['0', 0],
+            'unknown in JSON' => [null, null],
+            'unknown in form data' => ['null', null],
+            'unknown in empty form data' => ['', null],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('lifetimeProvider')]
+    public function aNewCookieTakesItsLifetimeFromTheApi(mixed $expiry, ?int $expected): void
+    {
+        $subject = new InsertService(
+            $this->createStub(SiteFinder::class),
+            new FieldMappingService(),
+            new TransformationService(),
+            $this->createStub(CookieServiceRepository::class),
+        );
+        $data = (new \ReflectionMethod($subject, 'buildInsertData'))->invoke(
+            $subject,
+            ['name' => 'example', 'service_identifier' => 'example', 'expiry' => $expiry],
+            'cookie'
+        );
+
+        self::assertArrayHasKey('lifetime', $data);
+        self::assertSame($expected, $data['lifetime']);
+        self::assertArrayNotHasKey('expiry', $data);
     }
 }

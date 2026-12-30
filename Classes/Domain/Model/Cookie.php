@@ -70,6 +70,16 @@ class Cookie extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     protected $expiry = 0;
 
     /**
+     * Seconds, 0 for a session cookie, null when it is not known
+     */
+    protected ?int $lifetime = null;
+
+    /**
+     * Shown instead of the lifetime, for example "until logout"
+     */
+    protected string $lifetimeText = '';
+
+    /**
      * isRegex
      *
      * @var bool
@@ -217,7 +227,7 @@ class Cookie extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     }
 
     /**
-     * Returns the expiry
+     * Returns the expiry, the field before "lifetime"
      *
      * @return int
      */
@@ -235,6 +245,26 @@ class Cookie extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     public function setExpiry(int $expiry)
     {
         $this->expiry = $expiry;
+    }
+
+    public function getLifetime(): ?int
+    {
+        return $this->lifetime;
+    }
+
+    public function setLifetime(?int $lifetime): void
+    {
+        $this->lifetime = $lifetime;
+    }
+
+    public function getLifetimeText(): string
+    {
+        return $this->lifetimeText;
+    }
+
+    public function setLifetimeText(string $lifetimeText): void
+    {
+        $this->lifetimeText = $lifetimeText;
     }
 
     /**

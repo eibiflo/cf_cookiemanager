@@ -18,6 +18,11 @@ return [
         'target' => BackendAjax\UpdateCheckController::class . '::insertDatasetAction',
     ],
 
+    'cfcookiemanager_ajax_filllifetimes' => [
+        'path' => '/cf-cookiemanager/ajax/fill-lifetimes',
+        'target' => BackendAjax\UpdateCheckController::class . '::fillLifetimesAction',
+    ],
+
     'cfcookiemanager_ajax_installdatasets' => [
         'path' => '/cf-cookiemanager/ajax/install-datasets',
         'target' => BackendAjax\InstallController::class . '::installDatasetsAction',

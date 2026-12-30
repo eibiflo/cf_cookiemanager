@@ -26,11 +26,15 @@ Version 2.3.0 - Content blocker and Google Consent Mode v2
 
 [FEATURE] A form kept visible with ``data-cf-blocked-class`` is not sent before consent
 
+[FEATURE] Cookies have an optional, translatable text such as "until logout" that the banner shows instead of the calculated lifetime. See :ref:`cookie-lifetime`
+
 [BUGFIX] The provider of a service matches whole host names: ``x.com`` no longer blocks ``box.com``, and an empty entry no longer blocks every address. If several services match, the most precise entry wins
 
 [BUGFIX] An error in the opt-in or opt-out code of one service no longer stops the services after it, the browser console names the service
 
 [BUGFIX] The update check no longer writes the text "null" into empty fields of new services and cookies. Entries that already have it are offered as an update
+
+[BUGFIX] The banner shows the lifetime of a cookie as readable text ("30 minutes", "6 months", "Session") instead of a bare number, and preset cookies have a lifetime at all. An unknown lifetime is left out #90
 
 [BUGFIX] Only HTML responses are rewritten, JSON and XML stay as they are
 
@@ -45,8 +49,9 @@ Version 2.3.0 - Content blocker and Google Consent Mode v2
 Update from 2.2
 ~~~~~~~~~~~~~~~
 
-#. :guilabel:`Analyze Database Structure`: new fields for services, frontend settings and tracking
+#. :guilabel:`Analyze Database Structure`: new fields for services, cookies, frontend settings and tracking
 #. Run the update check to get the new placeholder texts and the code before consent
+#. In the update check, click :guilabel:`Fill in all lifetimes`: preset cookies get the lifetime that was missing up to 2.2
 #. Clear all caches, with EXT:staticfilecache also the static files
 
 No migration is needed. Content blocker and Consent Mode stay off, the iframe placeholder looks as before. Changed without a switch:

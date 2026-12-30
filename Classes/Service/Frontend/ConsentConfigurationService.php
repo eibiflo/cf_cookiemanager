@@ -12,6 +12,7 @@ use CodingFreaks\CfCookiemanager\Domain\Repository\CookieCartegoriesRepository;
 use CodingFreaks\CfCookiemanager\Domain\Repository\CookieFrontendRepository;
 use CodingFreaks\CfCookiemanager\Domain\Repository\CookieServiceRepository;
 use CodingFreaks\CfCookiemanager\Service\VariableReplacerService;
+use CodingFreaks\CfCookiemanager\Utility\CookieLifetimeUtility;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
@@ -194,7 +195,7 @@ final class ConsentConfigurationService
 
         foreach ($service->getCookie() as $cookie) {
             $cookieOverlay = $this->cookieServiceRepository->getCookiesLanguageOverlay($cookie, $langId);
-            $cookies[] = $this->buildCookieEntry($cookieOverlay, $service, $cObj, $cookieInfoBtnLabel);
+            $cookies[] = $this->buildCookieEntry($cookieOverlay, $cookie, $service, $cObj, $cookieInfoBtnLabel);
         }
 
         return $cookies;
@@ -205,6 +206,7 @@ final class ConsentConfigurationService
      */
     private function buildCookieEntry(
         Cookie $cookie,
+        Cookie $defaultCookie,
         CookieService $service,
         ContentObjectRenderer $cObj,
         string $cookieInfoBtnLabel
@@ -227,7 +229,8 @@ final class ConsentConfigurationService
                 ],
                 'expiry' => [
                     'title' => LocalizationUtility::translate('frontend_cookie_expiry', 'cf_cookiemanager'),
-                    'value' => $cookie->getExpiry(),
+                    // The banner skips an entry with an empty value, that is a lifetime nobody knows
+                    'value' => CookieLifetimeUtility::label($cookie, $defaultCookie),
                 ],
                 'domain' => [
                     'title' => LocalizationUtility::translate('frontend_cookie_domain', 'cf_cookiemanager'),

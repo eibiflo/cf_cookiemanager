@@ -117,6 +117,18 @@
 			<trans-unit id="js.updateCheck.legendNotfoundDesc" resname="js.updateCheck.legendNotfoundDesc">
 				<source>Not found on API, maybe removed or manually created by hand in your Configuration</source>
 			</trans-unit>
+			<trans-unit id="js.updateCheck.lifetimes" resname="js.updateCheck.lifetimes">
+				<source>%s cookie entries have no lifetime yet, so the banner cannot show it (all languages).</source>
+			</trans-unit>
+			<trans-unit id="js.updateCheck.fillLifetimes" resname="js.updateCheck.fillLifetimes">
+				<source>Fill in all lifetimes</source>
+			</trans-unit>
+			<trans-unit id="js.updateCheck.lifetimesFilled" resname="js.updateCheck.lifetimesFilled">
+				<source>Lifetimes filled in</source>
+			</trans-unit>
+			<trans-unit id="js.updateCheck.lifetimesFilledMsg" resname="js.updateCheck.lifetimesFilledMsg">
+				<source>%s entries were updated. Flush the frontend caches if the banner does not show them yet.</source>
+			</trans-unit>
 			<trans-unit id="js.updateCheck.noUpdatesTitle" resname="js.updateCheck.noUpdatesTitle">
 				<source>No Updates Available</source>
 			</trans-unit>

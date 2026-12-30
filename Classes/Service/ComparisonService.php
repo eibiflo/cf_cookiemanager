@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CodingFreaks\CfCookiemanager\Service;
 
 use CodingFreaks\CfCookiemanager\Domain\Model\Cookie;
+use CodingFreaks\CfCookiemanager\Utility\CookieLifetimeUtility;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
@@ -37,7 +38,8 @@ final class ComparisonService
         $fieldMapping = $this->fieldMappingService->getFieldMapping($endpoint);
 
         foreach ($fieldMapping as $localField => $apiField) {
-            $localValue = $localRecord->{'get' . ucfirst($localField)}();
+            $localValue = $this->effectiveLifetime($localRecord, $localField)
+                ?? $localRecord->{'get' . ucfirst($localField)}();
             $apiFieldName = $this->fieldMappingService->getApiFieldName($apiField);
             $apiValue = $apiRecord[$apiFieldName] ?? '';
 
@@ -67,7 +69,7 @@ final class ComparisonService
         $localProperties = $localRecord->_getCleanProperties();
 
         foreach ($fieldMapping as $localField => $apiField) {
-            $localValue = $localProperties[$localField] ?? null;
+            $localValue = $this->effectiveLifetime($localRecord, $localField) ?? $localProperties[$localField] ?? null;
             $apiFieldName = $this->fieldMappingService->getApiFieldName($apiField);
             $apiValue = $apiRecord[$apiFieldName] ?? null;
 
@@ -84,6 +86,16 @@ final class ComparisonService
         }
 
         return $changedFields;
+    }
+
+    /**
+     * The lifetime of a cookie, read from the previous field "expiry" while the new one is empty.
+     */
+    private function effectiveLifetime(object $localRecord, string $localField): ?int
+    {
+        return $localField === 'lifetime' && $localRecord instanceof Cookie
+            ? CookieLifetimeUtility::seconds($localRecord)
+            : null;
     }
 
     /**

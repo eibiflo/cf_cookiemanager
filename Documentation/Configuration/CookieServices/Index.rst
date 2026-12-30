@@ -278,6 +278,26 @@ This code is only needed to execute additional JavaScript when the user block th
 Fallback Code [fallback_code] is not in use, TODO.
 
 
+.. _cookie-lifetime:
+
+Cookie lifetime
+---------------
+
+The cookie details in the banner show how long a cookie is stored.
+
+- :guilabel:`lifetime` The lifetime in seconds, filled in by the presets and the scan. The banner turns it into text, for example 15552000 into "6 months". 0 is a session cookie. Without a value the lifetime is not known, and the banner leaves the line out.
+- :guilabel:`lifetime_text` Optional text shown instead, for example "until logout". Each translation has its own.
+
+If preset cookies have no lifetime yet, the update check
+(:guilabel:`Administration`, :guilabel:`Check for Dataset API-Updates`) offers
+:guilabel:`Fill in all lifetimes`. It changes only cookies without a value, in all languages, and
+skips cookies excluded from updates.
+
+The previous field :guilabel:`expiry` is still used while :guilabel:`lifetime` has no value: a
+number up to 3650 counts as days, a higher number and a value from a scan as seconds. Text that a
+project stores in this field is shown unchanged.
+
+
 External Script Configuration
 ---------------------
 

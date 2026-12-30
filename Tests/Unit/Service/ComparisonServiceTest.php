@@ -540,4 +540,44 @@ final class ComparisonServiceTest extends UnitTestCase
 
         self::assertSame('title_consent_modal', $result);
     }
+
+    public static function lifetimeProvider(): array
+    {
+        return [
+            'same lifetime' => [1800, 0, 1800, []],
+            'a scan measured one second less' => [15551999, 0, 15552000, []],
+            'the API does not know it' => [1800, 0, null, []],
+            'a session cookie the API does not know' => [0, 0, null, []],
+            'missing locally, filled in with one click instead' => [null, 0, 1800, []],
+            'missing on both sides' => [null, 0, null, []],
+            'days in the previous field' => [null, 30, 2592000, []],
+            'changed' => [1800, 0, 86400, ['lifetime' => ['local' => 1800, 'api' => 86400]]],
+            'session became persistent' => [0, 0, 86400, ['lifetime' => ['local' => 0, 'api' => 86400]]],
+            'changed against the previous field' => [null, 30, 86400, ['lifetime' => ['local' => 2592000, 'api' => 86400]]],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('lifetimeProvider')]
+    public function aLifetimeIsOnlyAChangeWhenBothSidesKnowADifferentOne(?int $lifetime, int $expiry, ?int $apiExpiry, array $expected): void
+    {
+        $cookie = new Cookie();
+        $cookie->setName('testCookie');
+        $cookie->setServiceIdentifier('testService');
+        $cookie->setPath('/');
+        $cookie->setDescription('Hello world');
+        $cookie->setExpiry($expiry);
+        $cookie->setLifetime($lifetime);
+        $cookie->_memorizeCleanState();
+
+        $apiRecord = [
+            'name' => 'testCookie', 'http_only' => 0, 'domain' => '', 'secure' => 0, 'path' => '/',
+            'description' => 'Hello world', 'is_regex' => false, 'service_identifier' => 'testService',
+            'expiry' => $apiExpiry,
+        ];
+        $changed = $this->comparisonService->getChangedFields($cookie, $apiRecord, $this->fieldMappingService->getFieldMapping('cookie'));
+
+        self::assertSame($expected, array_intersect_key($changed, ['lifetime' => true]));
+        self::assertSame($changed === [], $this->comparisonService->compareRecords($cookie, $apiRecord, 'cookie'));
+    }
 }

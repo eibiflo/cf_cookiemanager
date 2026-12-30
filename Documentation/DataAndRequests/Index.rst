@@ -105,6 +105,9 @@ server needs outgoing HTTPS access to ``{end_point}``.
     *   - :guilabel:`Administration`, :guilabel:`Check for Dataset API-Updates`
         - The same four ``GET`` requests as the preset install
         - The language code in the URL. No key, no secret.
+    *   - The same place, :guilabel:`Fill in all lifetimes`
+        - ``GET {end_point}cookie/en``
+        - The language code in the URL. No key, no secret.
     *   - :guilabel:`Administration`, :guilabel:`Check API Integration`
         - ``POST {end_point}v1/integration/ping``, then share-config (below)
         - As above, with the stored key and secret

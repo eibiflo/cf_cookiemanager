@@ -12,6 +12,7 @@ use CodingFreaks\CfCookiemanager\Domain\Repository\ScansRepository;
 use CodingFreaks\CfCookiemanager\Service\Scan\ScanService;
 use CodingFreaks\CfCookiemanager\Service\Sync\ApiClientInterface;
 use CodingFreaks\CfCookiemanager\Service\Sync\ConfigSyncService;
+use CodingFreaks\CfCookiemanager\Utility\CookieLifetimeUtility;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
 use TYPO3\CMS\Extbase\Utility\DebuggerUtility;
@@ -524,9 +525,8 @@ class AutoconfigurationService
                 $cookie->setServiceIdentifier($serviceIdentifier);
                 $cookie->setPath('/');
 
-                // Lifetime: "session" → 0, otherwise integer
-                $lifetime = $cookieData['lifetime'] ?? 0;
-                $cookie->setExpiry(is_numeric($lifetime) ? (int)$lifetime : 0);
+                // Seconds, "session" or "unknown"
+                $cookie->setLifetime(CookieLifetimeUtility::normalize($cookieData['lifetime'] ?? null));
 
                 $cookie->setDescription('');
 
@@ -586,6 +586,7 @@ class AutoconfigurationService
                     'domain' => (string)$cookie['domain'],
                     'path' => (string)$cookie['path'],
                     'expiry' => (int)$cookie['expiry'],
+                    'lifetime' => $cookie['lifetime'] !== null ? (int)$cookie['lifetime'] : null,
                     'description' => (string)$cookie['description'],
                     'service_identifier' => (string)$cookie['service_identifier'],
                     'http_only' => (int)$cookie['http_only'],

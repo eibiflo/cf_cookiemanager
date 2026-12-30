@@ -13,7 +13,59 @@
 			</trans-unit>
 			<trans-unit id="frontend_cookie_expiry" resname="frontend_cookie_expiry">
 				<source>Expiry</source>
-				<target>Udløbsdato</target>
+				<target>Udløb</target>
+			</trans-unit>
+			<trans-unit id="frontend_cookie_lifetime_session" resname="frontend_cookie_lifetime_session">
+				<source>Session</source>
+				<target>Session</target>
+			</trans-unit>
+			<trans-unit id="frontend_cookie_lifetime_second" resname="frontend_cookie_lifetime_second">
+				<source>%d second</source>
+				<target>%d sekund</target>
+			</trans-unit>
+			<trans-unit id="frontend_cookie_lifetime_seconds" resname="frontend_cookie_lifetime_seconds">
+				<source>%d seconds</source>
+				<target>%d sekunder</target>
+			</trans-unit>
+			<trans-unit id="frontend_cookie_lifetime_minute" resname="frontend_cookie_lifetime_minute">
+				<source>%d minute</source>
+				<target>%d minut</target>
+			</trans-unit>
+			<trans-unit id="frontend_cookie_lifetime_minutes" resname="frontend_cookie_lifetime_minutes">
+				<source>%d minutes</source>
+				<target>%d minutter</target>
+			</trans-unit>
+			<trans-unit id="frontend_cookie_lifetime_hour" resname="frontend_cookie_lifetime_hour">
+				<source>%d hour</source>
+				<target>%d time</target>
+			</trans-unit>
+			<trans-unit id="frontend_cookie_lifetime_hours" resname="frontend_cookie_lifetime_hours">
+				<source>%d hours</source>
+				<target>%d timer</target>
+			</trans-unit>
+			<trans-unit id="frontend_cookie_lifetime_day" resname="frontend_cookie_lifetime_day">
+				<source>%d day</source>
+				<target>%d dag</target>
+			</trans-unit>
+			<trans-unit id="frontend_cookie_lifetime_days" resname="frontend_cookie_lifetime_days">
+				<source>%d days</source>
+				<target>%d dage</target>
+			</trans-unit>
+			<trans-unit id="frontend_cookie_lifetime_month" resname="frontend_cookie_lifetime_month">
+				<source>%d month</source>
+				<target>%d måned</target>
+			</trans-unit>
+			<trans-unit id="frontend_cookie_lifetime_months" resname="frontend_cookie_lifetime_months">
+				<source>%d months</source>
+				<target>%d måneder</target>
+			</trans-unit>
+			<trans-unit id="frontend_cookie_lifetime_year" resname="frontend_cookie_lifetime_year">
+				<source>%d year</source>
+				<target>%d år</target>
+			</trans-unit>
+			<trans-unit id="frontend_cookie_lifetime_years" resname="frontend_cookie_lifetime_years">
+				<source>%d years</source>
+				<target>%d år</target>
 			</trans-unit>
 			<trans-unit id="frontend_cookie_domain" resname="frontend_cookie_domain">
 				<source>Domain</source>

@@ -1,4 +1,16 @@
 <?php
+
+use TYPO3\CMS\Core\Information\Typo3Version;
+
+// The items of a value picker are lists up to TYPO3 13 and have named keys from TYPO3 14 on
+$lifetimeItems = [];
+foreach (['session' => '0', 'day' => '86400', 'month' => '2592000', 'halfYear' => '15552000', 'year' => '31536000', 'twoYears' => '63072000'] as $name => $seconds) {
+    $label = 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookie.lifetime.' . $name;
+    $lifetimeItems[] = (new Typo3Version())->getMajorVersion() >= 14
+        ? ['label' => $label, 'value' => $seconds]
+        : [$label, $seconds];
+}
+
 return [
     'ctrl' => [
         'title' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookie',
@@ -22,7 +34,7 @@ return [
         'iconfile' => 'EXT:cf_cookiemanager/Resources/Public/Icons/tx_cfcookiemanager_domain_model_cookie.svg'
     ],
     'types' => [
-        '1' => ['showitem' => 'name, http_only, domain, secure, path, description, expiry, is_regex, service_identifier, exclude_from_update, --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:language, sys_language_uid, l10n_parent, l10n_diffsource, --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:access, hidden, starttime, endtime'],
+        '1' => ['showitem' => 'name, http_only, domain, secure, path, description, lifetime, lifetime_text, expiry, is_regex, service_identifier, exclude_from_update, --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:language, sys_language_uid, l10n_parent, l10n_diffsource, --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:access, hidden, starttime, endtime'],
     ],
     'columns' => [
         'sys_language_uid' => [
@@ -164,8 +176,40 @@ return [
                 'default' => ''
             ]
         ],
+        'lifetime' => [
+            'exclude' => true,
+            'l10n_mode' => 'exclude',
+            'label' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookie.lifetime',
+            'description' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookie.lifetime.description',
+            'config' => [
+                'type' => 'number',
+                'size' => 20,
+                'nullable' => true,
+                'default' => null,
+                'range' => [
+                    'lower' => 0,
+                ],
+                'valuePicker' => [
+                    'items' => $lifetimeItems,
+                ],
+            ],
+        ],
+        'lifetime_text' => [
+            'exclude' => true,
+            'label' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookie.lifetime_text',
+            'description' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookie.lifetime_text.description',
+            'config' => [
+                'type' => 'input',
+                'size' => 30,
+                'max' => 255,
+                'eval' => 'trim',
+                'default' => '',
+            ],
+        ],
+        // The field before "lifetime", shown while a record still has a value in it
         'expiry' => [
             'exclude' => true,
+            'displayCond' => 'FIELD:expiry:!=:0',
             'label' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookie.expiry',
             'description' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookie.expiry.description',
             'config' => [

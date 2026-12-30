@@ -275,8 +275,9 @@ final class InsertService
                 $value = $this->transformationService->transformApiValueToLocal($value, $apiField);
             }
 
+            // An unknown lifetime stays null, every other column is "NOT NULL"
             $snakeField = $this->fieldMappingService->camelToSnake($localField);
-            $insertData[$snakeField] = $value ?? '';
+            $insertData[$snakeField] = $localField === 'lifetime' ? $value : ($value ?? '');
         }
 
         return $insertData;

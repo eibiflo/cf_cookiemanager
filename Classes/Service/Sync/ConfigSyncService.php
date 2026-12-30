@@ -8,6 +8,7 @@ use CodingFreaks\CfCookiemanager\Domain\Repository\CookieCartegoriesRepository;
 use CodingFreaks\CfCookiemanager\Domain\Repository\CookieFrontendRepository;
 use CodingFreaks\CfCookiemanager\Domain\Repository\CookieServiceRepository;
 use CodingFreaks\CfCookiemanager\Service\Config\ApiCredentials;
+use CodingFreaks\CfCookiemanager\Utility\CookieLifetimeUtility;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManager;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
@@ -233,7 +234,10 @@ class ConfigSyncService
                                 ],
                                 'expiry' => [
                                     'title' => LocalizationUtility::translate('frontend_cookie_expiry', 'cf_cookiemanager'),
-                                    'value' => $cookiesOverlay->getExpiry(),
+                                    // The platform reads this number as days
+                                    'value' => CookieLifetimeUtility::days(
+                                        CookieLifetimeUtility::seconds($cookiesOverlay) ?? CookieLifetimeUtility::seconds($cookie)
+                                    ),
                                 ],
                                 'domain' => [
                                     'title' => LocalizationUtility::translate('frontend_cookie_domain', 'cf_cookiemanager'),

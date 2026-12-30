@@ -260,6 +260,10 @@ final class FieldMappingService
             ],
             'serviceIdentifier' => 'service_identifier',
             'description' => 'description',
+            'lifetime' => [
+                'special' => 'lifetime',
+                'mapping' => 'expiry',
+            ],
         ];
     }
 }

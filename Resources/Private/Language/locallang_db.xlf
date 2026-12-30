@@ -25,7 +25,37 @@
 				<source>Description</source>
 			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.expiry" resname="tx_cfcookiemanager_domain_model_cookie.expiry">
-				<source>Expiry</source>
+				<source>Expiry (previous field)</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.lifetime" resname="tx_cfcookiemanager_domain_model_cookie.lifetime">
+				<source>Lifetime in seconds</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.lifetime.description" resname="tx_cfcookiemanager_domain_model_cookie.lifetime.description">
+				<source>How long the cookie is stored. The banner shows it as text, for example "6 months". 0 is a session cookie. Leave it unset when the lifetime is not known, the banner then leaves the line out.</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.lifetime.session" resname="tx_cfcookiemanager_domain_model_cookie.lifetime.session">
+				<source>Session</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.lifetime.day" resname="tx_cfcookiemanager_domain_model_cookie.lifetime.day">
+				<source>1 day</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.lifetime.month" resname="tx_cfcookiemanager_domain_model_cookie.lifetime.month">
+				<source>30 days</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.lifetime.halfYear" resname="tx_cfcookiemanager_domain_model_cookie.lifetime.halfYear">
+				<source>6 months</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.lifetime.year" resname="tx_cfcookiemanager_domain_model_cookie.lifetime.year">
+				<source>1 year</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.lifetime.twoYears" resname="tx_cfcookiemanager_domain_model_cookie.lifetime.twoYears">
+				<source>2 years</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.lifetime_text" resname="tx_cfcookiemanager_domain_model_cookie.lifetime_text">
+				<source>Lifetime as text</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.lifetime_text.description" resname="tx_cfcookiemanager_domain_model_cookie.lifetime_text.description">
+				<source>Optional, shown in the banner instead of the calculated lifetime, for example "until logout". Can be translated.</source>
 			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.is_regex" resname="tx_cfcookiemanager_domain_model_cookie.is_regex">
 				<source>Is Regex</source>
@@ -409,7 +439,7 @@
 				<source>Provide a short explanation of what this cookie is used for, shown to visitors in the Settings Modal.</source>
 			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.expiry.description" resname="tx_cfcookiemanager_domain_model_cookie.expiry.description">
-				<source>Cookie expiration time in days. Enter 0 for session cookies that expire when the browser is closed.</source>
+				<source>Value from before version 2.3.0, used as long as "Lifetime in seconds" is not set. A number up to 3650 counts as days, a higher one and a value from a scan as seconds.</source>
 			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.is_regex.description" resname="tx_cfcookiemanager_domain_model_cookie.is_regex.description">
 				<source>Enable if the cookie name field contains a regular expression pattern to match multiple cookie names.</source>

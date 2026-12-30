@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CodingFreaks\CfCookiemanager\Service;
 
+use CodingFreaks\CfCookiemanager\Utility\CookieLifetimeUtility;
+
 /**
  * Service for transforming values during API/local data comparison.
  *
@@ -13,6 +15,7 @@ namespace CodingFreaks\CfCookiemanager\Service;
  * - DSGVO link formatting
  * - HTML tag stripping
  * - Line break normalization
+ * - Cookie lifetimes in seconds
  *
  * Extracted from ComparisonService for better separation of concerns.
  */
@@ -26,6 +29,7 @@ final class TransformationService
     private const SPECIAL_DSGVO_LINK = 'dsgvo-link';
     private const SPECIAL_STRIP_TAGS = 'strip-tags';
     private const SPECIAL_NORMALIZE_LINE_BREAKS = 'normalize-line-breaks';
+    private const SPECIAL_LIFETIME = 'lifetime';
 
     /**
      * Normalizes line breaks in the given string.
@@ -65,6 +69,7 @@ final class TransformationService
             self::SPECIAL_DSGVO_LINK => $this->handleDsgvoLink($apiValue),
             self::SPECIAL_STRIP_TAGS => $this->handleStripTags($localValue),
             self::SPECIAL_NORMALIZE_LINE_BREAKS => $this->handleNormalizeLineBreaks($localValue, $apiValue),
+            self::SPECIAL_LIFETIME => $this->handleLifetime($localValue, $apiValue),
             default => false,
         };
     }
@@ -194,6 +199,28 @@ final class TransformationService
     }
 
     /**
+     * Makes two cookie lifetimes equal unless a visitor would read a difference.
+     *
+     * A lifetime the API does not know never replaces a local one. A lifetime missing locally is
+     * no change to review either, CookieLifetimeImportService fills those in with one click.
+     *
+     * @param mixed &$localValue The local value in seconds or null
+     * @param mixed &$apiValue The API value in seconds or null
+     * @return bool True if both count as equal
+     */
+    private function handleLifetime(mixed &$localValue, mixed &$apiValue): bool
+    {
+        $localValue = CookieLifetimeUtility::normalize($localValue);
+        $apiValue = CookieLifetimeUtility::normalize($apiValue);
+
+        if ($localValue === null || $apiValue === null || CookieLifetimeUtility::isSame($localValue, $apiValue)) {
+            $apiValue = $localValue;
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * Normalizes a boolean flag coming back from the backend module.
      *
      * The module posts the API value as form data, so a JSON boolean arrives as
@@ -234,6 +261,7 @@ final class TransformationService
             self::SPECIAL_NULL_OR_EMPTY => ($value === null || $value === 'null') ? '' : $value,
             // The module posts JSON booleans as form data, so false arrives as "false"
             self::SPECIAL_INT_TO_BOOL => $this->normalizeFlagForStorage($value),
+            self::SPECIAL_LIFETIME => CookieLifetimeUtility::normalize($value),
             default => $value,
         };
     }
