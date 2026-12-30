@@ -65,7 +65,7 @@ platform.
 **Without an account** you get:
 
 *   the banner, categories, services, script and iframe blocking, consent tracking and the
-    Dashboard widget
+    Dashboard widgets (with EXT:dashboard)
 *   the presets from the cookie database (:guilabel:`Install Presets` or
     :guilabel:`Offline Configuration`) and the dataset update check in the
     :guilabel:`Administration` tab

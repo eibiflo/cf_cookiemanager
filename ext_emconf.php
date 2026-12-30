@@ -14,6 +14,8 @@ $EM_CONF["cf_cookiemanager"] = [
             'typo3' => '13.4.21-14.9.99',
         ],
         'conflicts' => [],
-        'suggests' => [],
+        'suggests' => [
+            'dashboard' => '',
+        ],
     ],
 ];

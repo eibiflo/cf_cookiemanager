@@ -28,6 +28,8 @@ Version 2.3.0 - Content blocker and Google Consent Mode v2
 
 [FEATURE] Cookies have an optional, translatable text such as "until logout" that the banner shows instead of the calculated lifetime. See :ref:`cookie-lifetime`
 
+[TASK] EXT:dashboard is optional: without it the extension works, only the two widgets are missing #91
+
 [BUGFIX] The provider of a service matches whole host names: ``x.com`` no longer blocks ``box.com``, and an empty entry no longer blocks every address. If several services match, the most precise entry wins
 
 [BUGFIX] An error in the opt-in or opt-out code of one service no longer stops the services after it, the browser console names the service
@@ -49,6 +51,7 @@ Version 2.3.0 - Content blocker and Google Consent Mode v2
 Update from 2.2
 ~~~~~~~~~~~~~~~
 
+#. Composer: if you use the Dashboard, run ``composer require typo3/cms-dashboard`` unless your project already requires it
 #. :guilabel:`Analyze Database Structure`: new fields for services, cookies, frontend settings and tracking
 #. Run the update check to get the new placeholder texts and the code before consent
 #. In the update check, click :guilabel:`Fill in all lifetimes`: preset cookies get the lifetime that was missing up to 2.2

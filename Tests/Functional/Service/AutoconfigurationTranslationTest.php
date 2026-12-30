@@ -17,11 +17,9 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 final class AutoconfigurationTranslationTest extends FunctionalTestCase
 {
     /**
-     * The extension requires typo3/cms-dashboard and typo3/cms-install, and the testing framework for TYPO3 14
-     * refuses to load it without them.
+     * The extension requires typo3/cms-install, and the testing framework for TYPO3 14 refuses to load it without.
      */
     protected array $coreExtensionsToLoad = [
-        'dashboard',
         'install',
     ];
 

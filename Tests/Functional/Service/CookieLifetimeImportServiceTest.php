@@ -14,7 +14,7 @@ final class CookieLifetimeImportServiceTest extends FunctionalTestCase
     private const TABLE = 'tx_cfcookiemanager_domain_model_cookie';
 
     /** Required by the extension, see AutoconfigurationTranslationTest */
-    protected array $coreExtensionsToLoad = ['dashboard', 'install'];
+    protected array $coreExtensionsToLoad = ['install'];
 
     protected array $testExtensionsToLoad = ['codingfreaks/cf-cookiemanager'];
 

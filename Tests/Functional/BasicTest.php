@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace CodingFreaks\CfCookiemanager\Tests\Functional;
 
+use CodingFreaks\CfCookiemanager\Controller\CookieSettingsBackendController;
+use CodingFreaks\CfCookiemanager\Service\AutoconfigurationService;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
@@ -14,11 +17,10 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 final class BasicTest extends FunctionalTestCase
 {
     /**
-     * The extension requires typo3/cms-dashboard and typo3/cms-install, and the testing framework for TYPO3 14
-     * refuses to load it without them.
+     * The extension requires typo3/cms-install, and the testing framework for TYPO3 14 refuses to load it without.
+     * EXT:dashboard is optional and left out on purpose, see DashboardWidgetsTest for the way with it.
      */
     protected array $coreExtensionsToLoad = [
-        'dashboard',
         'install',
     ];
 
@@ -30,9 +32,18 @@ final class BasicTest extends FunctionalTestCase
     public function extensionIsLoaded(): void
     {
         $this->assertTrue(
-            \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::isLoaded('cf_cookiemanager'),
+            ExtensionManagementUtility::isLoaded('cf_cookiemanager'),
             'Extension cf_cookiemanager should be loaded'
         );
+    }
+
+    #[Test]
+    public function extensionWorksWithoutDashboard(): void
+    {
+        $this->assertFalse(ExtensionManagementUtility::isLoaded('dashboard'));
+        $this->assertInstanceOf(AutoconfigurationService::class, $this->get(AutoconfigurationService::class));
+        $this->assertTrue($this->getContainer()->has(CookieSettingsBackendController::class));
+        $this->assertFalse($this->getContainer()->has('dashboard.widget.consentTracking'));
     }
 
     #[Test]

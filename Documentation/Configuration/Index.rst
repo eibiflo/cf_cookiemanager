@@ -30,6 +30,15 @@ site and stored in a local table. Which fields are stored: :ref:`data-consent-tr
 
 You can see the statistics in the TYPO3 Dashboard with the widgets :guilabel:`Cookie Consent Tracking` and :guilabel:`Consent Tracking,  accept types`.
 
+The Dashboard is optional. If the module is missing, install it:
+
+..  code-block:: bash
+
+    composer require typo3/cms-dashboard
+
+Without Composer, activate the extension ``dashboard`` in the Extension Manager. The
+tracking also records without it.
+
 
 
 
