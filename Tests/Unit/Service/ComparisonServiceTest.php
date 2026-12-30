@@ -10,6 +10,7 @@ use CodingFreaks\CfCookiemanager\Service\ComparisonService;
 use CodingFreaks\CfCookiemanager\Service\FieldMappingService;
 use CodingFreaks\CfCookiemanager\Service\TransformationService;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -276,6 +277,139 @@ final class ComparisonServiceTest extends UnitTestCase
         );
 
         self::assertSame($localRecord, $result);
+    }
+
+    /**
+     * A service as the platform sends it, without a code before the choice.
+     *
+     * @return array<string, mixed>
+     */
+    private static function serviceApiRecordWithoutPreConsentCode(): array
+    {
+        return [
+            'name' => 'Google reCAPTCHA',
+            'identifier' => 'googlerecaptcha',
+            'description' => 'Bot protection',
+            'provider' => 'Google',
+            'opt_in_code' => "line1\nline2",
+            'opt_out_code' => '',
+            'fallback_code' => '',
+            'dsgvo_link' => 'https://policies.google.com/privacy',
+            'iframe_embed_url' => '',
+            'iframe_thumbnail_url' => '',
+            'iframe_notice' => '',
+            'iframe_load_btn' => '',
+            'iframe_load_all_btn' => '',
+            'category_suggestion' => 'functional',
+        ];
+    }
+
+    /**
+     * The local record that matches serviceApiRecordWithoutPreConsentCode(), as Extbase loads it.
+     */
+    private function localServiceWithoutPreConsentCode(): CookieService
+    {
+        $service = new CookieService();
+        $service->setName('Google reCAPTCHA');
+        $service->setIdentifier('googlerecaptcha');
+        $service->setDescription('Bot protection');
+        $service->setProvider('Google');
+        $service->setOptInCode('line1line2');
+        $service->setDsgvoLink('https://policies.google.com/privacy _blank');
+        $service->setCategorySuggestion('functional');
+        $service->_memorizeCleanState();
+
+        return $service;
+    }
+
+    /**
+     * @return array<string, array{0: array<string, mixed>}>
+     */
+    public static function apiRecordWithoutPreConsentCodeProvider(): array
+    {
+        $missing = self::serviceApiRecordWithoutPreConsentCode();
+        $null = $missing + ['pre_consent_code' => null];
+        $empty = $missing + ['pre_consent_code' => ''];
+
+        return [
+            'key missing (platform from before the field)' => [$missing],
+            'null (service without a stub)' => [$null],
+            'empty string' => [$empty],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('apiRecordWithoutPreConsentCodeProvider')]
+    public function compareRecordsTreatsMissingOrNullPreConsentCodeAsEmpty(array $apiRecord): void
+    {
+        $localRecord = $this->localServiceWithoutPreConsentCode();
+
+        self::assertSame('', $localRecord->getPreConsentCode());
+        self::assertTrue($this->comparisonService->compareRecords($localRecord, $apiRecord, 'services'));
+    }
+
+    #[Test]
+    #[DataProvider('apiRecordWithoutPreConsentCodeProvider')]
+    public function compareDataReportsNoUpdateForMissingOrNullPreConsentCode(array $apiRecord): void
+    {
+        $differences = $this->comparisonService->compareData(
+            [$this->localServiceWithoutPreConsentCode()],
+            [$apiRecord],
+            'services'
+        );
+
+        self::assertSame([], $differences);
+    }
+
+    #[Test]
+    #[DataProvider('apiRecordWithoutPreConsentCodeProvider')]
+    public function getChangedFieldsDoesNotListAMissingOrNullPreConsentCode(array $apiRecord): void
+    {
+        $apiRecord['name'] = 'Google reCAPTCHA renamed';
+        $fieldMapping = $this->comparisonService->getFieldMapping('services');
+
+        $changedFields = $this->comparisonService->getChangedFields(
+            $this->localServiceWithoutPreConsentCode(),
+            $apiRecord,
+            $fieldMapping
+        );
+
+        self::assertSame(['name'], array_keys($changedFields));
+    }
+
+    #[Test]
+    public function compareDataReportsANewPreConsentCodeAsUpdate(): void
+    {
+        $uriBuilderMock = $this->createMock(UriBuilder::class);
+        $uriBuilderMock->method('buildUriFromRoute')->willReturn('');
+        GeneralUtility::setSingletonInstance(UriBuilder::class, $uriBuilderMock);
+
+        $localRecord = $this->getMockBuilder(CookieService::class)
+            ->onlyMethods(['getUid'])
+            ->getMock();
+        $localRecord->method('getUid')->willReturn(7);
+        $localRecord->setName('Google reCAPTCHA');
+        $localRecord->setIdentifier('googlerecaptcha');
+        $localRecord->setDescription('Bot protection');
+        $localRecord->setProvider('Google');
+        $localRecord->setOptInCode('line1line2');
+        $localRecord->setDsgvoLink('https://policies.google.com/privacy _blank');
+        $localRecord->setCategorySuggestion('functional');
+        $localRecord->_memorizeCleanState();
+
+        $apiRecord = self::serviceApiRecordWithoutPreConsentCode();
+        $apiRecord['pre_consent_code'] = "if(typeof grecaptcha === 'undefined') {\n  grecaptcha = {};\n}";
+
+        $differences = $this->comparisonService->compareData([$localRecord], [$apiRecord], 'services');
+
+        self::assertCount(1, $differences);
+        self::assertSame('updated', $differences[0]['status']);
+        self::assertSame(['preConsentCode'], array_keys($differences[0]['reviews']));
+        self::assertSame('', $differences[0]['reviews']['preConsentCode']['local']);
+        self::assertSame(
+            "if(typeof grecaptcha === 'undefined') {  grecaptcha = {};}",
+            $differences[0]['reviews']['preConsentCode']['api']
+        );
     }
 
     #[Test]

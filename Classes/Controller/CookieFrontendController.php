@@ -8,6 +8,7 @@ use CodingFreaks\CfCookiemanager\Domain\Repository\CookieCartegoriesRepository;
 use CodingFreaks\CfCookiemanager\Domain\Repository\CookieFrontendRepository;
 use CodingFreaks\CfCookiemanager\Service\Config\ConfigurationBuilderService;
 use CodingFreaks\CfCookiemanager\Service\Config\ExtensionConfigurationService;
+use CodingFreaks\CfCookiemanager\Service\Frontend\BeforeChoiceService;
 use CodingFreaks\CfCookiemanager\Service\Frontend\TrackingService;
 use CodingFreaks\CfCookiemanager\Service\Resolver\ContextResolverService;
 use CodingFreaks\CfCookiemanager\Service\ThumbnailService;
@@ -17,7 +18,9 @@ use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Http\JsonResponse;
 use TYPO3\CMS\Core\Http\Response;
 use TYPO3\CMS\Core\Http\Stream;
+use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Page\AssetCollector;
+use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
@@ -48,6 +51,8 @@ class CookieFrontendController extends ActionController
         private readonly ThumbnailService $thumbnailService,
         private readonly AssetCollector $assetCollector,
         private readonly ExtensionConfigurationService $configService,
+        private readonly BeforeChoiceService $beforeChoiceService,
+        private readonly PageRenderer $pageRenderer,
     ) {}
 
     /**
@@ -123,10 +128,46 @@ class CookieFrontendController extends ActionController
                 );
             }
 
+            $this->includeBeforeChoiceScript($storages, $langId);
+
             $this->view->assign('frontendSettings', $frontend);
         }
 
         return $this->htmlResponse();
+    }
+
+    /**
+     * Include the script that has to run before the visitor's choice, see BeforeChoiceService.
+     *
+     * It goes on top of the head libraries, without defer and without async, so it runs before
+     * any other script of the page can call a vendor function. data-script-blocking-disabled
+     * keeps script_blocking from turning it into text/plain. No part, no file, no tag.
+     *
+     * Named arguments, because the positional signature of addJsLibrary() differs between
+     * TYPO3 13 and 14. excludeFromConcatenation exists only up to 13 (14 has no concatenation):
+     * a concatenated file would lose the data attribute and its place on top.
+     *
+     * @param array<int> $storages Storage page IDs
+     */
+    private function includeBeforeChoiceScript(array $storages, int $langId): void
+    {
+        $path = $this->beforeChoiceService->publish($storages, $langId);
+        if ($path === null) {
+            return;
+        }
+
+        /** @var array<string, mixed> $arguments named arguments, the key set differs per TYPO3 version */
+        $arguments = [
+            'name' => 'cf_cookie_before_choice',
+            'file' => $path,
+            'forceOnTop' => true,
+            'tagAttributes' => ['data-script-blocking-disabled' => 'true'],
+        ];
+        if (GeneralUtility::makeInstance(Typo3Version::class)->getMajorVersion() < 14) {
+            $arguments['excludeFromConcatenation'] = true;
+        }
+
+        $this->pageRenderer->addJsLibrary(...$arguments);
     }
 
     /**

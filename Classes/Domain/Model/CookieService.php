@@ -86,6 +86,15 @@ class CookieService extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     protected $optOutCode = '';
 
     /**
+     * preConsentCode
+     *
+     * Runs before the visitor's choice, see BeforeChoiceService.
+     *
+     * @var string
+     */
+    protected $preConsentCode = '';
+
+    /**
      * fallbackCode
      *
      * @var string
@@ -338,6 +347,27 @@ class CookieService extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     public function setOptOutCode(string $optOutCode)
     {
         $this->optOutCode = $optOutCode;
+    }
+
+    /**
+     * Returns the preConsentCode
+     *
+     * @return string
+     */
+    public function getPreConsentCode()
+    {
+        return $this->preConsentCode;
+    }
+
+    /**
+     * Sets the preConsentCode
+     *
+     * @param string $preConsentCode
+     * @return void
+     */
+    public function setPreConsentCode(string $preConsentCode)
+    {
+        $this->preConsentCode = $preConsentCode;
     }
 
     /**

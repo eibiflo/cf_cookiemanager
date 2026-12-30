@@ -134,6 +134,20 @@ final class CookieServiceTest extends UnitTestCase
         self::assertEquals('Conceived at T3CON10', $this->subject->getOptOutCode());
     }
 
+    #[Test]
+    public function getPreConsentCodeReturnsInitialValueForString(): void
+    {
+        self::assertSame('', $this->subject->getPreConsentCode());
+    }
+
+    #[Test]
+    public function setPreConsentCodeForStringSetsPreConsentCode(): void
+    {
+        $this->subject->setPreConsentCode('Conceived at T3CON10');
+
+        self::assertSame('Conceived at T3CON10', $this->subject->getPreConsentCode());
+    }
+
      #[Test]
     public function getFallbackCodeReturnsInitialValueForString(): void
     {

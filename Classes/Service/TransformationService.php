@@ -169,14 +169,21 @@ final class TransformationService
     /**
      * Normalizes line breaks in both local and API values.
      *
-     * Removes all line break characters for consistent comparison.
+     * Removes all line break characters for consistent comparison. A null on
+     * either side counts as an empty string: the column is "text NOT NULL" and
+     * stores '', while the API sends null for a code field a service does not
+     * have (pre_consent_code on most services) or leaves the key out entirely
+     * (a platform from before that field). Without this every such service
+     * would show up as changed in the update check.
      *
-     * @param mixed &$localValue The local value (line breaks removed)
-     * @param mixed &$apiValue The API value (line breaks removed)
+     * @param mixed &$localValue The local value (line breaks removed, null becomes '')
+     * @param mixed &$apiValue The API value (line breaks removed, null becomes '')
      * @return bool Always returns false (transformation always applied)
      */
     private function handleNormalizeLineBreaks(mixed &$localValue, mixed &$apiValue): bool
     {
+        $localValue ??= '';
+        $apiValue ??= '';
         if (is_string($localValue)) {
             $localValue = $this->normalizeLineBreaks($localValue);
         }
@@ -222,7 +229,7 @@ final class TransformationService
 
         return match ($fieldConfig['special']) {
             self::SPECIAL_STRIP_TAGS => is_string($value) ? strip_tags($value) : $value,
-            self::SPECIAL_NORMALIZE_LINE_BREAKS => is_string($value) ? $this->normalizeLineBreaks($value) : $value,
+            self::SPECIAL_NORMALIZE_LINE_BREAKS => is_string($value) ? $this->normalizeLineBreaks($value) : ($value ?? ''),
             self::SPECIAL_DSGVO_LINK => is_string($value) && !str_ends_with($value, ' _blank') ? $value . ' _blank' : $value,
             self::SPECIAL_NULL_OR_EMPTY => ($value === null || $value === 'null') ? '' : $value,
             // The module posts JSON booleans as form data, so false arrives as "false"

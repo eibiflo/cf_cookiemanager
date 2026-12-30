@@ -26,6 +26,17 @@ Global Settings
 - :guilabel:`category_suggestion` Used for simple MM Selection
 
 
+Code before consent
+-------------------
+
+:guilabel:`Code before consent` (``pre_consent_code``) runs on every page view before the
+visitor's choice (and after it as well, with the content blocker on or off), for a
+placeholder the provider documents, for example ``grecaptcha.ready()``
+so that a form script does not fail while reCAPTCHA is blocked. It must not load or send
+anything. The code comes with the services of the update check and is written to a file in
+:file:`typo3temp/assets/`, so a CSP with ``'self'`` covers it.
+
+
 Iframe Manager
 ---------------------
 

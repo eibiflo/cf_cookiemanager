@@ -45,7 +45,7 @@ return [
             'showitem' => 'iframe_embed_url, --linebreak--, iframe_thumbnail_url, --linebreak--, iframe_notice, --linebreak--, iframe_load_btn, --linebreak--, iframe_load_all_btn',
         ],
         'scripts' => [
-            'showitem' => 'opt_in_code, --linebreak--, opt_out_code, --linebreak--, external_scripts, --linebreak--, variable_priovider',
+            'showitem' => 'opt_in_code, --linebreak--, opt_out_code, --linebreak--, pre_consent_code, --linebreak--, external_scripts, --linebreak--, variable_priovider',
         ],
     ],
     'columns' => [
@@ -225,6 +225,22 @@ return [
             'exclude' => true,
             'label' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookieservice.opt_out_code',
             'description' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookieservice.opt_out_code.description',
+            'config' => [
+                'type' => 'text',
+                'renderType' => 'codeEditor',
+                'format' => 'javascript',
+                'cols' => 40,
+                'rows' => 15,
+                'default' => '',
+                'behaviour' => [
+                    'allowLanguageSynchronization' => true
+                ],
+            ]
+        ],
+        'pre_consent_code' => [
+            'exclude' => true,
+            'label' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookieservice.pre_consent_code',
+            'description' => 'LLL:EXT:cf_cookiemanager/Resources/Private/Language/locallang_db.xlf:tx_cfcookiemanager_domain_model_cookieservice.pre_consent_code.description',
             'config' => [
                 'type' => 'text',
                 'renderType' => 'codeEditor',

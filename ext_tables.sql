@@ -20,6 +20,7 @@ CREATE TABLE tx_cfcookiemanager_domain_model_cookieservice (
 	provider text NOT NULL,
 	opt_in_code text NOT NULL,
 	opt_out_code text NOT NULL,
+	pre_consent_code text NOT NULL,
 	fallback_code text NOT NULL,
 	dsgvo_link varchar(255) NOT NULL DEFAULT '',
 	iframe_embed_url text NOT NULL,

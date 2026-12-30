@@ -58,6 +58,18 @@ final class FieldMappingServiceTest extends UnitTestCase
     }
 
     #[Test]
+    public function preConsentCodeIsMappedFromTheApiWithLineBreakNormalization(): void
+    {
+        $mapping = $this->service->getFieldMapping('services');
+
+        self::assertSame(
+            ['special' => 'normalize-line-breaks', 'mapping' => 'pre_consent_code'],
+            $mapping['preConsentCode'] ?? null
+        );
+        self::assertSame('pre_consent_code', $this->service->camelToSnake('preConsentCode'));
+    }
+
+    #[Test]
     public function getFieldMappingReturnsArrayForCookie(): void
     {
         $mapping = $this->service->getFieldMapping('cookie');

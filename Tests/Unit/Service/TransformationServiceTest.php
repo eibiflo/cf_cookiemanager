@@ -283,6 +283,22 @@ final class TransformationServiceTest extends UnitTestCase
     }
 
     #[Test]
+    public function handleSpecialCasesNormalizeLineBreaksTreatsNullAsEmptyString(): void
+    {
+        $localValue = '';
+        $apiValue = null;
+
+        $this->service->handleSpecialCases(
+            ['special' => 'normalize-line-breaks'],
+            $localValue,
+            $apiValue
+        );
+
+        self::assertSame('', $localValue);
+        self::assertSame('', $apiValue);
+    }
+
+    #[Test]
     public function handleSpecialCasesReturnsFalseForUnknownSpecialType(): void
     {
         $localValue = 'test';
@@ -324,6 +340,11 @@ final class TransformationServiceTest extends UnitTestCase
                 "line1\r\nline2",
                 ['special' => 'normalize-line-breaks'],
                 'line1line2',
+            ],
+            'normalize line breaks turns null into an empty string' => [
+                null,
+                ['special' => 'normalize-line-breaks'],
+                '',
             ],
             'dsgvo link appends blank' => [
                 'https://example.com',

@@ -60,6 +60,9 @@
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookieservice.opt_out_code" resname="tx_cfcookiemanager_domain_model_cookieservice.opt_out_code">
 				<source>Opt Out Code</source>
 			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookieservice.pre_consent_code" resname="tx_cfcookiemanager_domain_model_cookieservice.pre_consent_code">
+				<source>Code before consent</source>
+			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookieservice.fallback_code" resname="tx_cfcookiemanager_domain_model_cookieservice.fallback_code">
 				<source>Fallback Code</source>
 			</trans-unit>
@@ -336,6 +339,9 @@
 			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookieservice.opt_out_code.description" resname="tx_cfcookiemanager_domain_model_cookieservice.opt_out_code.description">
 				<source>JavaScript code executed when the visitor declines or revokes consent for this service. Use [##variableName##] syntax for template variables.</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookieservice.pre_consent_code.description" resname="tx_cfcookiemanager_domain_model_cookieservice.pre_consent_code.description">
+				<source>Runs before the visitor's choice. Only for a placeholder documented by the provider. Must not load or send anything.</source>
 			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookieservice.dsgvo_link.description" resname="tx_cfcookiemanager_domain_model_cookieservice.dsgvo_link.description">
 				<source>Link to the privacy policy or terms of service of the external provider.</source>

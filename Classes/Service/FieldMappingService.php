@@ -203,6 +203,10 @@ final class FieldMappingService
                 'special' => 'normalize-line-breaks',
                 'mapping' => 'fallback_code',
             ],
+            'preConsentCode' => [
+                'special' => 'normalize-line-breaks',
+                'mapping' => 'pre_consent_code',
+            ],
             'dsgvoLink' => [
                 'special' => 'dsgvo-link',
                 'mapping' => 'dsgvo_link',

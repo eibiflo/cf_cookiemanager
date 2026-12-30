@@ -43,12 +43,13 @@ final class InsertServiceTest extends UnitTestCase
         );
         $subject->insertServices([
             'entry' => 'services',
-            'changes' => ['identifier' => 'example', 'name' => 'Example', 'opt_in_code' => 'null'],
+            'changes' => ['identifier' => 'example', 'name' => 'Example', 'pre_consent_code' => 'null', 'opt_in_code' => 'null'],
             'languageKey' => 0,
             'storage' => 1,
         ]);
 
         self::assertSame('Example', $inserted['name']);
+        self::assertSame('', $inserted['pre_consent_code']);
         self::assertSame('', $inserted['opt_in_code']);
     }
 }
