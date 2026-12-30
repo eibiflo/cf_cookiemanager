@@ -62,14 +62,18 @@ Consent tracking
 ~~~~~~~~~~~~~~~~
 
 Off by default (``tracking_enabled``). When on, the browser sends one request to your
-own site (page type ``1682010733``) after the visitor's first choice in the banner. TYPO3
-stores it in the table ``tx_cfcookiemanager_domain_model_tracking``:
+own site (page type ``1682010733``) each time it stores a choice: the first choice in the
+banner, a changed choice, and a click on "Load" in any placeholder.
+TYPO3 stores it in the table ``tx_cfcookiemanager_domain_model_tracking``:
 
 *   from the browser: language (``navigator.language``), referrer,
-    ``navigator.webdriver``, consent type (``all``, ``necessary`` or ``custom``)
+    ``navigator.webdriver``, consent type (``all``, ``necessary`` or ``custom``), the
+    event (``first``, ``change`` or ``load``) and the identifiers of the accepted services
 *   added by the server: page ID, user agent header, time
 
-The Dashboard widget reads this table. In 2.x nothing of it is sent to the platform.
+Older rows have no event and no services. The Dashboard widget of the
+consent types counts first choices made in the banner only. A first choice made with
+"Load" is not counted. In 2.x nothing of it is sent to the platform.
 
 
 Backend: your TYPO3 server

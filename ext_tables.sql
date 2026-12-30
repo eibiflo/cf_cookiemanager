@@ -120,6 +120,8 @@ CREATE TABLE `tx_cfcookiemanager_domain_model_tracking` (
    `navigator` int(11) DEFAULT '0' NOT NULL,
    `referrer` text NOT NULL,
    `user_agent` varchar(255) NOT NULL,
+   `consent_event` varchar(10) DEFAULT '' NOT NULL,
+   `accepted_services` text,
 
    PRIMARY KEY (`uid`)
 );

@@ -51,6 +51,11 @@ class ConsentTrackingDonutAcceptTypes implements ChartDataProviderInterface
         ];
     }
 
+    /**
+     * Counts first choices in the banner only: rows of the event "first", and rows from before
+     * the event was recorded (''). A changed choice or a "Load" in a placeholder would count a
+     * visitor twice.
+     */
     protected function getNumberOfRecords(string $type): int
     {
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable('tx_cfcookiemanager_domain_model_tracking');
@@ -61,6 +66,10 @@ class ConsentTrackingDonutAcceptTypes implements ChartDataProviderInterface
                 $queryBuilder->expr()->eq(
                     'consent_type',
                     $queryBuilder->createNamedParameter($type, Connection::PARAM_STR)
+                ),
+                $queryBuilder->expr()->in(
+                    'consent_event',
+                    $queryBuilder->createNamedParameter(['', 'first'], Connection::PARAM_STR_ARRAY)
                 )
             )
             ->executeQuery()

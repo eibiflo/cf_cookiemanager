@@ -92,6 +92,14 @@
             onAccept,
             onChange,
             onFirstAction,
+            onConsent,
+
+            /**
+             * The event a stored choice is logged as (onConsent): "load" for the click on "Load"
+             * in a content blocker placeholder, handed in by accept(). Empty for the banner, whose
+             * choice is "first" or "change".
+             */
+            pending_consent_event = '',
 
             revision_enabled = false,
             valid_revision = true,
@@ -218,6 +226,9 @@
 
             if (typeof user_config['onChange'] === "function")
                 onChange = user_config['onChange'];
+
+            if (typeof user_config['onConsent'] === "function")
+                onConsent = user_config['onConsent'];
 
             if (user_config['mode'] === 'opt-out')
                 _config.mode = 'opt-out';
@@ -1377,6 +1388,17 @@
 
                 _setCookie(_config.cookie_name, JSON.stringify(saved_cookie_content));
                 _manageExistingScripts();
+
+                /**
+                 * CF HOOK: the stored choice, for the local consent log
+                 */
+                if (typeof onConsent === 'function') {
+                    try {
+                        onConsent(pending_consent_event || (invalid_consent ? 'first' : 'change'), _cookieconsent.getUserPreferences(), saved_cookie_content);
+                    } catch (e) {
+                        _log("CookieConsent [HOOK]: onConsent failed", e);
+                    }
+                }
             }
 
             if (invalid_consent) {
@@ -1406,10 +1428,41 @@
                 onChange(saved_cookie_content, changed_settings);
 
             /**
+             * CF HOOK: the event "cc:onChange" on window, as the CodingFreaks banner library fires
+             * it, before a withdrawal reloads the page
+             */
+            changed_settings.length > 0 && _dispatchChangeEvent(saved_cookie_content, changed_settings);
+
+            /**
              * reload page if needed
              */
             if (reload_page)
                 window.location.reload();
+        }
+
+        /**
+         * Fires "cc:onChange" on window with the detail of the CodingFreaks banner library:
+         * cookie, changedCategories and changedServices, each a copy. The services of this banner
+         * are its categories, so changedCategories names the changed services and
+         * changedServices stays empty.
+         * @param {Object} cookie
+         * @param {string[]} changedCategories
+         */
+        var _dispatchChangeEvent = function (cookie, changedCategories) {
+            if (typeof window.CustomEvent !== 'function' || typeof window.dispatchEvent !== 'function')
+                return;
+
+            try {
+                window.dispatchEvent(new CustomEvent('cc:onChange', {
+                    detail: JSON.parse(JSON.stringify({
+                        cookie: cookie,
+                        changedCategories: changedCategories,
+                        changedServices: {}
+                    }))
+                }));
+            } catch (e) {
+                _log("CookieConsent [HOOK]: cc:onChange failed", e);
+            }
         }
 
         /**
@@ -1738,6 +1791,15 @@
                 var allowed_categories = default_enabled_categories;
 
             return _inArray(allowed_categories, cookie_category) > -1;
+        }
+
+        /**
+         * CF HOOK: true if the visitor has a valid choice (a consent cookie under the current
+         * revision). allowedCategory() reads the cookie even when its revision is outdated.
+         * @returns {boolean}
+         */
+        _cookieconsent.validConsent = function () {
+            return !invalid_consent;
         }
 
         /**
@@ -2253,8 +2315,9 @@
          * Accept cookieconsent function API
          * @param {string[]|string} _categories - Categories to accept
          * @param {string[]} [_exclusions] - Excluded categories [optional]
+         * @param {string} [_event] - CF HOOK: the event onConsent logs, "load" for a content blocker placeholder [optional]
          */
-        _cookieconsent.accept = function (_categories, _exclusions) {
+        _cookieconsent.accept = function (_categories, _exclusions, _event) {
             var categories = _categories || undefined;
             var exclusions = _exclusions || [];
             var to_accept = [];
@@ -2315,7 +2378,12 @@
                 }
             }
 
-            _saveCookiePreferences(to_accept);
+            pending_consent_event = typeof _event === 'string' ? _event : '';
+            try {
+                _saveCookiePreferences(to_accept);
+            } finally {
+                pending_consent_event = '';
+            }
         }
 
         /**

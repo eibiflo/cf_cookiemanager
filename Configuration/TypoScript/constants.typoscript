@@ -33,7 +33,7 @@ plugin.tx_cfcookiemanager_cookiefrontend {
         # cat=plugin.tx_cfcookiemanager_cookiefrontend/settings; type=string; label=Cookie Consent Version / Used for Consent Revision, if changed all user need to optin again
         revision_version = 1
 
-        # cat=plugin.tx_cfcookiemanager_cookiefrontend/tracking; type=boolean; label=Enable Cookie Consent Tracking: If active the first Action of the Visitor, in the Consent Modal is tracked before any external Javascript is loaded.
+        # cat=plugin.tx_cfcookiemanager_cookiefrontend/tracking; type=boolean; label=Enable Cookie Consent Tracking: If active, every choice of the visitor is recorded in a local table: the first one in the consent modal, each change, and each "Load" in a placeholder.
         tracking_enabled = 0
         # cat=plugin.tx_cfcookiemanager_cookiefrontend/tracking; type=boolean; label=Tracking Obfuscation: If the visitor use a Privacy Browser like brave or a adblocker, the tracking is not working properly. This option is to obfuscate the tracking to avoid this issue. Keep in mind this uses the eval() function in javascript in a "save" way.
         tracking_obfuscate = 0

@@ -81,7 +81,7 @@ settings:
 
   plugin.tx_cfcookiemanager_cookiefrontend.frontend.tracking_enabled:
     label: 'Enable Cookie Consent Tracking'
-    description: 'If active the first Action of the Visitor, in the Consent Modal is tracked before any external Javascript is loaded.'
+    description: 'If active, every choice of the visitor is recorded in a local table: the first one in the consent modal, each change, and each "Load" in a placeholder.'
     category: CodingFreaksCookieManager.frontend
     type: bool
     default: false

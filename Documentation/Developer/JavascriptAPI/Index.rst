@@ -5,6 +5,52 @@ JavaScript API
 ===========================
 
 
+.. _javascript-api-service:
+
+Consent for one service
+-----------------------
+
+The banner stores the identifiers of the accepted **services** as its categories. So
+``cc.allowedCategory()`` takes a service identifier:
+
+.. code-block:: javascript
+
+    if (cc.validConsent() && cc.allowedCategory('googlerecaptcha')) {
+        // the visitor agreed to Google reCAPTCHA
+    }
+
+``cc.validConsent()`` is true when a choice is stored and its revision is current.
+``cc.allowedCategory()`` alone also reads an outdated choice. The methods below that take
+"categories" (``cc.accept()`` and others) take service identifiers in the same way.
+
+Code that must wait for a service goes into the page as a blocked script. It runs right
+after consent, and on every later page view:
+
+.. code-block:: html
+
+    <script type="text/plain" data-service="googlerecaptcha">
+        document.querySelector('#contact button[type="submit"]').disabled = false;
+    </script>
+
+When the visitor changes an earlier choice (also a withdrawal), the banner fires
+``cc:onChange`` on ``window``, with the same detail as the CodingFreaks banner library. It
+fires before a withdrawal reloads the page:
+
+.. code-block:: javascript
+
+    window.addEventListener('cc:onChange', function (event) {
+        // event.detail.cookie: the stored choice
+        // event.detail.changedCategories: the identifiers of the changed services
+        if (event.detail.changedCategories.indexOf('googlerecaptcha') !== -1) {
+            // consent to Google reCAPTCHA was given or withdrawn
+        }
+    });
+
+
+
+Methods
+-------
+
 the following methods are available:
 
 - `cc.show(<optional_delay>, <create_modal>)`

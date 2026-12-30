@@ -242,8 +242,13 @@ final class ConfigurationBuilderService
 
     /**
      * Build tracking callback if enabled.
+     *
+     * consent.js calls onConsent whenever it stores a choice: "first" for the first choice in the
+     * banner, "change" for a changed one, "load" for the click on "Load" in a content blocker
+     * placeholder. Each is one row in the local consent log, nothing leaves
+     * the site.
      */
-    private function buildTrackingCallback(array $extensionConfig, string $trackingUrl): string
+    public function buildTrackingCallback(array $extensionConfig, string $trackingUrl): string
     {
         $trackingEnabled = !empty($extensionConfig['frontend']['tracking_enabled'])
             && (int)$extensionConfig['frontend']['tracking_enabled'] === 1;
@@ -257,7 +262,7 @@ final class ConfigurationBuilderService
 
         $trackingJs = $this->trackingService->generateTrackingScript($trackingUrl, $obfuscate);
 
-        return "cf_cookieconfig.onFirstAction = function(user_preferences, cookie){ {$trackingJs} };";
+        return "cf_cookieconfig.onConsent = function(consent_event, user_preferences, cookie){ {$trackingJs} };";
     }
 
     /**

@@ -35,11 +35,14 @@ function sendData(url,data) {
 }
 
 var url = '{{tracking_url}}';
+// Runs inside onConsent(consent_event, user_preferences, cookie) of the banner configuration
 const data = {
     languageCode: navigator.language,
     referrer: document.referrer,
     navigator: navigator.webdriver,
     consent_type:  user_preferences.accept_type,
+    consent_event: consent_event,
+    accepted_services: (user_preferences.accepted_categories || []).join(','),
 };
 
 sendData(url,data)

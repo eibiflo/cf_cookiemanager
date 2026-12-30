@@ -81,7 +81,8 @@ All settings
     *   - ``tracking_enabled``
         - bool
         - ``false``
-        - Records the visitor's first choice in the banner in a local table. See
+        - Records every choice of the visitor in a local table: the first one in the
+          banner, each change, and each "Load" in a placeholder. See
           :ref:`data-consent-tracking`.
     *   - ``tracking_obfuscate``
         - bool

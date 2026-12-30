@@ -22,6 +22,16 @@ final class TrackingService
     private const TRACKING_JS_PATH = 'EXT:cf_cookiemanager/Resources/Public/JavaScript/Tracking.js';
     private const TRACKING_TABLE = 'tx_cfcookiemanager_domain_model_tracking';
 
+    /**
+     * The events a row records, as consent.js reports them to onConsent: the first choice in the
+     * banner, a changed choice, and the click on "Load" in a content blocker placeholder. Rows from
+     * before keep an empty event.
+     */
+    public const CONSENT_EVENTS = ['first', 'change', 'load'];
+
+    /** Longest accepted_services value written, longer lists are cut at a whole identifier. */
+    private const ACCEPTED_SERVICES_MAX_LENGTH = 2000;
+
     public function __construct(
         private readonly ConnectionPool $connectionPool,
         private readonly LoggerInterface $logger,
@@ -91,6 +101,8 @@ final class TrackingService
                     'consent_type' => $data['consentType'],
                     'consent_date' => time(),
                     'navigator' => $data['navigator'],
+                    'consent_event' => $data['consentEvent'],
+                    'accepted_services' => $data['acceptedServices'],
                 ]
             );
 
@@ -109,9 +121,9 @@ final class TrackingService
      *
      * @param array|null $body The parsed request body
      * @param ServerRequestInterface $request The current request
-     * @return array{languageCode: string, referrer: string, userAgent: string, consentType: string, navigator: int}
+     * @return array{languageCode: string, referrer: string, userAgent: string, consentType: string, navigator: int, consentEvent: string, acceptedServices: string}
      */
-    private function parseConsentData(?array $body, ServerRequestInterface $request): array
+    public function parseConsentData(?array $body, ServerRequestInterface $request): array
     {
         $userAgentHeader = $request->getHeader('User-Agent');
 
@@ -121,7 +133,47 @@ final class TrackingService
             'referrer' => $body['referrer'] ?? '',
             'consentType' => $body['consent_type'] ?? '',
             'userAgent' => $userAgentHeader[0] ?? '',
+            'consentEvent' => $this->normalizeConsentEvent($body['consent_event'] ?? ''),
+            'acceptedServices' => $this->normalizeAcceptedServices($body['accepted_services'] ?? ''),
         ];
+    }
+
+    /**
+     * One of CONSENT_EVENTS, '' for anything else (a cached Tracking.js from before sends none).
+     */
+    public function normalizeConsentEvent(mixed $event): string
+    {
+        return is_string($event) && in_array($event, self::CONSENT_EVENTS, true) ? $event : '';
+    }
+
+    /**
+     * The accepted service identifiers as a comma separated list. Only identifiers of letters,
+     * digits, "_" and "-" are kept, each once, so a crafted request writes nothing else.
+     */
+    public function normalizeAcceptedServices(mixed $services): string
+    {
+        if (!is_string($services) || $services === '') {
+            return '';
+        }
+
+        $kept = [];
+        foreach (explode(',', $services) as $identifier) {
+            $identifier = trim($identifier);
+            if ($identifier !== '' && preg_match('/^[A-Za-z0-9_-]{1,255}$/', $identifier) === 1 && !in_array($identifier, $kept, true)) {
+                $kept[] = $identifier;
+            }
+        }
+
+        $list = '';
+        foreach ($kept as $identifier) {
+            $next = $list === '' ? $identifier : $list . ',' . $identifier;
+            if (strlen($next) > self::ACCEPTED_SERVICES_MAX_LENGTH) {
+                break;
+            }
+            $list = $next;
+        }
+
+        return $list;
     }
 
     /**
