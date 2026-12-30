@@ -525,6 +525,7 @@ final class InstallController
             return $version;
         }
 
+        /** @var array<string, array{version?: string}> $EM_CONF Filled by the include */
         $EM_CONF = [];
         $emConfFile = dirname(__DIR__, 3) . '/ext_emconf.php';
         if (is_file($emConfFile)) {

@@ -23,3 +23,5 @@ parameters:
   excludePaths:
     - Tests/Acceptance/*
     - Classes/Updates/PluginListToCTypeUpdateWizard.php
+    # Holds one class per TYPO3 version, PHPStan loads both and the one for the other version is a fatal error
+    - Tests/Unit/Fixtures/Localization/*

@@ -39,7 +39,7 @@ final class InsertServiceTest extends UnitTestCase
         $subject = new InsertService(
             $this->createMock(SiteFinder::class),
             new FieldMappingService(),
-            new TransformationService(new FieldMappingService()),
+            new TransformationService(),
             $this->createMock(CookieServiceRepository::class),
         );
         $subject->insertServices([
