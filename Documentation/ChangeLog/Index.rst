@@ -5,6 +5,58 @@ Change log
 ==========
 
 
+Version 2.3.0 - Content blocker and Google Consent Mode v2
+----------------------------------------------------------
+
+[FEATURE] Content blocker, site setting ``content_blocker_enabled``: on for new installations, off after an update. When on, blocked iframes keep their place and get a new placeholder (service name, notice, withdrawal hint, "Load", "Details"), forms with a captcha and markup with ``data-cf-block`` or ``<cf:contentBlock>`` wait for consent, optionally visible with ``data-cf-blocked-class``. See :ref:`iframe-placeholder` and :ref:`content-blocks`
+
+[FEATURE] Google Consent Mode v2 (Basic) built in, site setting ``consent_mode_enabled``, off by default. See :doc:`/Configuration/CookieServices/GoogleConsentMode/Index`
+
+[FEATURE] Services can carry code that runs before the visitor's choice (:guilabel:`Code before consent`), for placeholders such as ``grecaptcha.ready()``
+
+[FEATURE] PSR-14 event ``ClassifyFormEvent``: name the service a form waits for
+
+[FEATURE] "Load" in a placeholder is consent for this one service, stored like a choice in the banner, also in the previous placeholder
+
+[FEATURE] Consent tracking also records changed choices and "Load" in a placeholder, with the accepted services
+
+[FEATURE] Setup wizard: the account step shows both ways side by side, with and without an account
+
+[FEATURE] Event ``cc:onChange`` on ``window`` when a visitor changes a choice, see :doc:`/Developer/JavascriptAPI/Index`
+
+[FEATURE] A form kept visible with ``data-cf-blocked-class`` is not sent before consent
+
+[BUGFIX] The provider of a service matches whole host names: ``x.com`` no longer blocks ``box.com``, and an empty entry no longer blocks every address. If several services match, the most precise entry wins
+
+[BUGFIX] An error in the opt-in or opt-out code of one service no longer stops the services after it, the browser console names the service
+
+[BUGFIX] The update check no longer writes the text "null" into empty fields of new services and cookies. Entries that already have it are offered as an update
+
+[BUGFIX] Only HTML responses are rewritten, JSON and XML stay as they are
+
+[BUGFIX] With EXT:staticfilecache the static file holds the page with the services blocked
+
+[BUGFIX] A script's own ``data-service`` of a known service is kept
+
+[BUGFIX] A service script that fails to load no longer stops the scripts after it, ``type="module"`` keeps its type
+
+[BUGFIX] The configuration file in ``typo3temp/assets`` is replaced in one step and keeps its size when only page addresses in it change. Before, a visitor could get an empty or cut file, and Apache could crash on it
+
+Update from 2.2
+~~~~~~~~~~~~~~~
+
+#. :guilabel:`Analyze Database Structure`: new fields for services, frontend settings and tracking
+#. Run the update check to get the new placeholder texts and the code before consent
+#. Clear all caches, with EXT:staticfilecache also the static files
+
+No migration is needed. Content blocker and Consent Mode stay off, the iframe placeholder looks as before. Changed without a switch:
+
+* "Load" in a placeholder is consent for the service: without an earlier choice it is the visitor's first choice and closes the banner, every frame of the service on the page loads, its opt-in code runs, and it stays on the next page view.
+* A service with :guilabel:`Code before consent` (after the update check, for example reCAPTCHA) adds a small script file to every page.
+* With ``tracking_enabled`` the tracking table gets more rows.
+
+Before you switch on Consent Mode, remove your own consent mode services. Before you switch on the content blocker, check your CSS for ``div[data-service]``: the new placeholder is styled through ``.cf-ph``.
+
 Version 2.2.0 - Platform connection, setup wizard and documentation
 -------------------------------------------------------------------
 
