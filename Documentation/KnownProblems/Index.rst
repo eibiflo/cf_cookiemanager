@@ -51,8 +51,11 @@ The extension works inside TYPO3:
     page cache.
 *   The PSR-15 middleware ``codingfreaks/cf-cookiemanager/gdprhook``
     (:file:`Classes/Middleware/ModifyHtmlContent.php`) rewrites the HTML of every
-    response on its way out: script tags and iframes of known services become
-    ``type="text/plain"`` or a placeholder until consent.
+    HTML response on its way out: script tags and iframes of known services become
+    ``type="text/plain"`` or a placeholder until consent. JSON and XML responses stay as
+    they are. With EXT:staticfilecache it runs before the static file is written, so that
+    file holds the page with the services blocked (since 2.3.0, flush the static cache
+    once after the update).
 
 A layer that answers **without passing TYPO3** (a static file cache, Varnish, a CDN or
 edge cache) serves the HTML it stored. If it stored the page before the extension was
@@ -61,8 +64,8 @@ change, visitors get the old banner configuration.
 
 What to do:
 
-*   Flush that cache after installing the extension and after every change in
-    :guilabel:`Cookie Settings`.
+*   Flush that cache after installing or updating the extension, after every change in
+    :guilabel:`Cookie Settings` and after switching a site setting.
 *   Check a cached page in the page source: it must contain :file:`consent.js`, and the
     script tags of your services must carry ``type="text/plain"`` and ``data-service``.
 *   The server never reads the consent cookie. :file:`consent.js` evaluates the choice in

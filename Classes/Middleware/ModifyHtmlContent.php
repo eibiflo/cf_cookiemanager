@@ -50,6 +50,12 @@ class ModifyHtmlContent implements MiddlewareInterface
             return $response;
         }
 
+        // Only an HTML document is rewritten. A JSON or XML response (a typeNum endpoint, an API)
+        // may carry "<iframe" or "<script" inside a string, and that must stay as it is.
+        if (!$this->isHtmlResponse($response)) {
+            return $response;
+        }
+
         // Frontend page information may be missing on non-FE responses we still passed through.
         $pageInformation = $request->getAttribute('frontend.page.information');
         $rootLine = $pageInformation?->getRootline()[0] ?? null;
@@ -69,5 +75,21 @@ class ModifyHtmlContent implements MiddlewareInterface
         $body = new Stream('php://temp', 'rw');
         $body->write($content);
         return $response->withBody($body);
+    }
+
+    /**
+     * Whether the response is an HTML document. Without a Content-Type header it counts as one,
+     * as the middleware always treated it.
+     */
+    private function isHtmlResponse(ResponseInterface $response): bool
+    {
+        $contentType = strtolower(trim($response->getHeaderLine('Content-Type')));
+        if ($contentType === '') {
+            return true;
+        }
+
+        $mediaType = trim(explode(';', $contentType, 2)[0]);
+
+        return $mediaType === 'text/html' || $mediaType === 'application/xhtml+xml';
     }
 }
