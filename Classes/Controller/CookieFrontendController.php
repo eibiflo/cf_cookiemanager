@@ -11,6 +11,7 @@ use CodingFreaks\CfCookiemanager\Service\Config\ExtensionConfigurationService;
 use CodingFreaks\CfCookiemanager\Service\Frontend\TrackingService;
 use CodingFreaks\CfCookiemanager\Service\Resolver\ContextResolverService;
 use CodingFreaks\CfCookiemanager\Service\ThumbnailService;
+use CodingFreaks\CfCookiemanager\Utility\AssetFileUtility;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Http\JsonResponse;
@@ -110,7 +111,7 @@ class CookieFrontendController extends ActionController
                 $fileName = "cookieconfig{$langId}{$storageHash}.js";
                 $filePath = Environment::getPublicPath() . '/typo3temp/assets/' . $fileName;
 
-                file_put_contents($filePath, $jsConfig);
+                AssetFileUtility::write($filePath, $jsConfig);
 
                 $this->assetCollector->addJavaScript(
                     'cf_cookie_settings',
