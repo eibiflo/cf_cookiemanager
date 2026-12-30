@@ -3,9 +3,8 @@
 
 namespace CodingFreaks\CfCookiemanager\Utility;
 
+use CodingFreaks\CfCookiemanager\Service\Frontend\ServiceClassifier;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
-use TYPO3\CMS\Core\Database\Connection;
-use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\View\ViewFactoryData;
 use TYPO3\CMS\Core\View\ViewFactoryInterface;
@@ -23,11 +22,15 @@ use CodingFreaks\CfCookiemanager\Event\ClassifyContentEvent;
  */
 class RenderUtility
 {
+    private ServiceClassifier $serviceClassifier;
 
     public function __construct(
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly ViewFactoryInterface $viewFactory,
-    ) {}
+        ?ServiceClassifier $serviceClassifier = null,
+    ) {
+        $this->serviceClassifier = $serviceClassifier ?? new ServiceClassifier();
+    }
 
     /**
      * check if string contains valid html
@@ -47,6 +50,9 @@ class RenderUtility
 
     /**
      * Classify Content by Searching for Iframes and Scripts get URLs and find the Service, if not Found Return false
+     *
+     * First ClassifyContentEvent, then the deprecated classifyContent hook, then the provider
+     * entries of the banner's services (read once per request, ServiceClassifier).
      *
      * @param string $providerURL
      * @param array $rootLine
@@ -76,36 +82,7 @@ class RenderUtility
             }
         }
 
-        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable('tx_cfcookiemanager_domain_model_cookieservice');
-        $queryBuilder->select('provider', 'identifier','service.pid')
-            ->from('tx_cfcookiemanager_domain_model_cookieservice', 'service')
-            ->innerJoin(
-                'service',
-                'tx_cfcookiemanager_cookiecartegories_cookieservice_mm',
-                'mm',
-                $queryBuilder->expr()->eq('mm.uid_foreign', 'service.uid')
-            )
-            ->where(
-                $queryBuilder->expr()->isNotNull('mm.uid_local'),
-                $queryBuilder->expr()->eq('service.pid', $queryBuilder->createNamedParameter($rootLine["uid"], Connection::PARAM_INT))
-            );
-
-        $servicesDB = $queryBuilder->executeQuery()->fetchAllAssociative();
-        foreach ($servicesDB as $service) {
-            if (!empty($service["provider"])) {
-                $providers = explode(",", $service["provider"]);
-                foreach ($providers as $provider) {
-                    if (str_contains($providerURL, $provider)) {
-                        //Content Blocker Found a Match
-                        //IF FORCE BLOCK RETURN NOW.
-                        //DebuggerUtility::var_dump($service["identifier"]);
-                        return $service["identifier"];
-                    }
-                }
-            }
-        }
-
-        return false;
+        return $this->serviceClassifier->classifyByProvider((string)$providerURL, (int)($rootLine["uid"] ?? 0));
     }
 
     /**

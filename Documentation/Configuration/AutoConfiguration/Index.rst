@@ -68,6 +68,14 @@ The Provider field is used to compare the original URL with the URL from the emb
 
 You can separate different providers by using a comma. :guilabel:`grimming.panomax.com/,roma.panomax.com` or simply use the domain name :guilabel:`.panomax.com` to match all subdomains.
 
+An entry is compared with the host of the address, at a label boundary: ``panomax.com``
+matches ``panomax.com`` and ``www.panomax.com``, never ``xpanomax.com``, and a leading dot
+changes nothing. An entry with a path, like ``google.com/maps``, also needs the path of the
+address to start with it (``/maps/embed``). Empty entries are ignored. An entry
+that is not a host (no dot, or with a port or a query) is searched as text anywhere in the
+address, as in earlier versions, and the TYPO3 log gets a warning. When the entries of
+several services match, the most specific one wins.
+
 .. figure:: ../../Images/Ui/backend_cookie_service_provider.png
     :class: with-shadow
     :alt: Scan

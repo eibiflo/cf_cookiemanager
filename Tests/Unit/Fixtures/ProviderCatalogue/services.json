@@ -1,0 +1,345 @@
+{
+    "_source": "provider field of app/Console/Commands/staticdata/services/*.json in the CodingFreaks platform, copied 2026-12-01. The extension imports it unchanged (FieldMappingService: provider => provider).",
+    "services": [
+        {
+            "identifier": "adinplay",
+            "name": "AdinPlay",
+            "provider": ".adinplay.com"
+        },
+        {
+            "identifier": "adition",
+            "name": "Adition ADs",
+            "provider": "adition.com,ad13.adfarm1.adition.com/i,ad13.adfarm1.adition.com/s,imagesrv.adition.com,ad13.adfarm1.adition.com/confirm"
+        },
+        {
+            "identifier": "adobedtm",
+            "name": "Adobe DTM",
+            "provider": "adobedtm.com"
+        },
+        {
+            "identifier": "adobetags",
+            "name": "Adobe Experience Platform Tags",
+            "provider": "assets.adobedtm.com"
+        },
+        {
+            "identifier": "ahrefs",
+            "name": "Ahrefs",
+            "provider": ".ahrefs.com"
+        },
+        {
+            "identifier": "anchorfm",
+            "name": "Anchor.fm",
+            "provider": "anchor.fm"
+        },
+        {
+            "identifier": "calendly",
+            "name": "Calendly",
+            "provider": "calendly.com"
+        },
+        {
+            "identifier": "cfcookiemanager",
+            "name": "Cookie Manager",
+            "provider": "[cookiemanager],.coding-freaks.com"
+        },
+        {
+            "identifier": "clarity",
+            "name": "Microsoft Clarity",
+            "provider": ".clarity.ms,c.bing.com"
+        },
+        {
+            "identifier": "cleantalk",
+            "name": "CleanTalk",
+            "provider": "cleantalk.org,moderate.cleantalk.org"
+        },
+        {
+            "identifier": "cloudflarecdn",
+            "name": "Cloudflare CDN",
+            "provider": "cdnjs.cloudflare.com"
+        },
+        {
+            "identifier": "cloudflareturnstile",
+            "name": "Cloudflare Turnstile",
+            "provider": "challenges.cloudflare.com"
+        },
+        {
+            "identifier": "dailymotion",
+            "name": "Dailymotion",
+            "provider": "dailymotion.com,dmcdn.net,dm-event.net"
+        },
+        {
+            "identifier": "disqus",
+            "name": "Disqus",
+            "provider": "disqus.com,c.disquscdn.com"
+        },
+        {
+            "identifier": "doubleclick",
+            "name": "Google Marketing Platform",
+            "provider": ".doubleclick.net,imasdk.googleapis.com,.googleadservices.com,www.googletagmanager.com/gtag/js?id=DC-"
+        },
+        {
+            "identifier": "facebook",
+            "name": "Facebook",
+            "provider": "facebook.com,fbcdn.net"
+        },
+        {
+            "identifier": "facebookpixel",
+            "name": "Facebook Pixel",
+            "provider": "connect.facebook.net,www.facebook.com/tr"
+        },
+        {
+            "identifier": "fastly",
+            "name": "Fastly",
+            "provider": ".fastly.net"
+        },
+        {
+            "identifier": "friendlycaptcha",
+            "name": "Friendly Captcha",
+            "provider": "cdn.jsdelivr.net/npm/@friendlycaptcha,cdn.jsdelivr.net/npm/friendly-challenge,global.frcapi.com,api.friendlycaptcha.com,eu-api.friendlycaptcha.eu"
+        },
+        {
+            "identifier": "googleads",
+            "name": "Google Ads",
+            "provider": "www.google.com/ccm/collect,pagead2.googlesyndication.com/ccm/collect,pagead2.googlesyndication.com/pagead/conversion,ad.doubleclick.net/ccm/s/collect,www.googleadservices.com/pagead/conversion,googleads.g.doubleclick.net/pagead/viewthroughconversion,www.google.com/rmkt/collect,www.google.com/pagead/1p-user-list,www.google.com/pagead/1p-conversion,www.googletagmanager.com/gtag/js?id=AW-"
+        },
+        {
+            "identifier": "googleadsense",
+            "name": "Google AdSense",
+            "provider": ".googlesyndication.com"
+        },
+        {
+            "identifier": "googleanalytics",
+            "name": "Google Analytics",
+            "provider": "google-analytics.com,www.googletagmanager.com/gtag/js"
+        },
+        {
+            "identifier": "googlefonts",
+            "name": "Google Fonts",
+            "provider": "fonts.googleapis.com,fonts.gstatic.com"
+        },
+        {
+            "identifier": "googleforms",
+            "name": "Google Forms",
+            "provider": "docs.google.com/forms"
+        },
+        {
+            "identifier": "googlemaps",
+            "name": "Google Maps",
+            "provider": ".google.com/maps,maps.googleapis.com,maps.gstatic.com,khms1.googleapis.com,places.googleapis.com"
+        },
+        {
+            "identifier": "googlerecaptcha",
+            "name": "Google reCAPTCHA",
+            "provider": ".google.com/recaptcha,gstatic.com/recaptcha"
+        },
+        {
+            "identifier": "googlerecaptchaenterprise",
+            "name": "Google Cloud Fraud Defense",
+            "provider": "www.google.com/recaptcha/enterprise,www.google.com/recaptcha/enterprise.js,gstatic.com/recaptcha"
+        },
+        {
+            "identifier": "googletagmanager",
+            "name": "Google Tag Manager",
+            "provider": ".googletagmanager.com"
+        },
+        {
+            "identifier": "gravatar",
+            "name": "Gravatar",
+            "provider": ".gravatar.com"
+        },
+        {
+            "identifier": "hcaptcha",
+            "name": "hCaptcha",
+            "provider": ".hcaptcha.com"
+        },
+        {
+            "identifier": "hotjar",
+            "name": "Hotjar Analyse",
+            "provider": ".hotjar.com"
+        },
+        {
+            "identifier": "issuu",
+            "name": "Issuu",
+            "provider": "e.issuu.com/"
+        },
+        {
+            "identifier": "jquerycdn",
+            "name": "jQuery CDN",
+            "provider": "code.jquery.com"
+        },
+        {
+            "identifier": "jsdelivr",
+            "name": "jsDelivr",
+            "provider": "cdn.jsdelivr.net"
+        },
+        {
+            "identifier": "laravel",
+            "name": "Laravel Framework",
+            "provider": "[server]"
+        },
+        {
+            "identifier": "lightwidget",
+            "name": "LightWidget",
+            "provider": "cdn.lightwidget.com,lightwidget.com"
+        },
+        {
+            "identifier": "linkedin",
+            "name": "LinkedIn",
+            "provider": ".licdn.com,.linkedin.com"
+        },
+        {
+            "identifier": "liveintent",
+            "name": "LiveIntent",
+            "provider": ".liadm.com"
+        },
+        {
+            "identifier": "matomo",
+            "name": "Matomo Core",
+            "provider": "[server]"
+        },
+        {
+            "identifier": "matterport",
+            "name": "Matterport",
+            "provider": "matterport.com/,my.matterport.com/show/"
+        },
+        {
+            "identifier": "microsoftadvertising",
+            "name": "Microsoft Advertising",
+            "provider": "bat.bing.com"
+        },
+        {
+            "identifier": "panomax",
+            "name": "Panomax",
+            "provider": "panomax.com"
+        },
+        {
+            "identifier": "phpsession",
+            "name": "PHP Session",
+            "provider": "[server]"
+        },
+        {
+            "identifier": "pinterest",
+            "name": "Pinterest",
+            "provider": ".pinterest.com,i.pinimg.com"
+        },
+        {
+            "identifier": "pinteresttag",
+            "name": "Pinterest Tag",
+            "provider": "s.pinimg.com/ct"
+        },
+        {
+            "identifier": "qualitymedianetwork",
+            "name": "Quality Media Network Ads",
+            "provider": "ads.qualitymedianetwork.de/"
+        },
+        {
+            "identifier": "quantserve",
+            "name": "Quantserve",
+            "provider": "secure.quantserve.com,edge.quantserve.com,pixel.quantserve.com,pixel.quantcount.com"
+        },
+        {
+            "identifier": "scribd",
+            "name": "Scribd",
+            "provider": "scribd.com"
+        },
+        {
+            "identifier": "shopify-analytics",
+            "name": "Shopify Analytics",
+            "provider": "[shopify-analytics]"
+        },
+        {
+            "identifier": "shopify-marketing",
+            "name": "Shopify Marketing",
+            "provider": "[shopify-marketing]"
+        },
+        {
+            "identifier": "shopify-preferences",
+            "name": "Shopify Preferences",
+            "provider": "[shopify-preferences]"
+        },
+        {
+            "identifier": "shopify",
+            "name": "Shopify",
+            "provider": "shopify.com,myshopify.com"
+        },
+        {
+            "identifier": "shopware6",
+            "name": "Shopware6",
+            "provider": "[server]"
+        },
+        {
+            "identifier": "sketchfab",
+            "name": "Sketchfab",
+            "provider": "sketchfab.com"
+        },
+        {
+            "identifier": "slideshare",
+            "name": "SlideShare",
+            "provider": "slideshare.net"
+        },
+        {
+            "identifier": "soundcloud",
+            "name": "Soundcloud",
+            "provider": "w.soundcloud.com/player,api-widget.soundcloud.com,dwt.soundcloud.com,playback.media-streaming.soundcloud.cloud,sndcdn.com"
+        },
+        {
+            "identifier": "spotify",
+            "name": "Spotify",
+            "provider": ".spotify.com"
+        },
+        {
+            "identifier": "tripadvisor",
+            "name": "Tripadvisor",
+            "provider": "tripadvisor.de,.jscache.com,tacdn.com,tripadvisor.com"
+        },
+        {
+            "identifier": "twitch",
+            "name": "Twitch",
+            "provider": "twitch.tv"
+        },
+        {
+            "identifier": "twitter",
+            "name": "X",
+            "provider": "x.com,twitter.com,twimg.com"
+        },
+        {
+            "identifier": "typeform",
+            "name": "Typeform",
+            "provider": "typeform.com"
+        },
+        {
+            "identifier": "typo3frontend",
+            "name": "TYPO3 Frontend",
+            "provider": "[server]"
+        },
+        {
+            "identifier": "venatusmedia",
+            "name": "Venatus Media",
+            "provider": ".venatusmedia.com,.vntsm.io"
+        },
+        {
+            "identifier": "vimeo",
+            "name": "Vimeo",
+            "provider": ".vimeo.com,.vimeocdn.com"
+        },
+        {
+            "identifier": "wallsio",
+            "name": "Walls io",
+            "provider": "walls.io"
+        },
+        {
+            "identifier": "wonderpush",
+            "name": "WonderPush",
+            "provider": ".wonderpush.com"
+        },
+        {
+            "identifier": "yandex",
+            "name": "Yandex Metrica",
+            "provider": "yandex.ru,yandex.com"
+        },
+        {
+            "identifier": "youtube",
+            "name": "YouTube",
+            "provider": ".youtube.com,.youtube-nocookie.com,.ytimg.com,yt3.ggpht.com,jnn-pa.googleapis.com,www.gstatic.com/youtube,www.google.com/js/th"
+        }
+    ]
+}

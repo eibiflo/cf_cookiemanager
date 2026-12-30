@@ -53,11 +53,11 @@ final class ClassifyContentTest extends UnitTestCase
      * @dataProvider domainDataProvider
      *
      * @param string $testDomain The domain to be tested.
-     * @param string $expectedResult The expected result for the given domain.
+     * @param string|false $expectedResult The expected result for the given domain.
      */
     #[DataProvider('domainDataProvider')]
     #[Test]
-    public function testClassifyContentWithDbResult(string $testDomain, string $expectedResult): void
+    public function testClassifyContentWithDbResult(string $testDomain, string|false $expectedResult): void
     {
         // Mock database query
         $this->connectionPool->expects($this->once())
@@ -79,7 +79,7 @@ final class ClassifyContentTest extends UnitTestCase
 
         // Call classifyContent
         $result = $this->renderUtility->classifyContent($testDomain,["uid" => 1]);
-        $this->assertEquals($expectedResult, $result);
+        $this->assertSame($expectedResult, $result);
     }
 
     /**
@@ -91,9 +91,12 @@ final class ClassifyContentTest extends UnitTestCase
     public static function domainDataProvider(): array
     {
         return [
-            ['analytics.google.com', 'serviceIdentifierDB'],
-            ['tagmanager.google.com?test', 'serviceIdentifierDB'],
-            ['google.com', 'serviceIdentifierDB'],
+            ['https://analytics.google.com/', 'serviceIdentifierDB'],
+            ['https://tagmanager.google.com?test', 'serviceIdentifierDB'],
+            ['//google.com', 'serviceIdentifierDB'],
+            // Without a scheme the browser loads it from the page's own host
+            ['analytics.google.com', false],
+            ['https://www.notgoogle.com/', false],
         ];
     }
 
