@@ -89,11 +89,11 @@ server needs outgoing HTTPS access to ``{end_point}``.
         - ``GET {end_point}frontends/{lang}``, ``categories/{lang}``,
           ``services/{lang}``, ``cookie/{lang}``, for every site language
         - The language code in the URL. No key, no secret.
-    *   - :guilabel:`Start Configuration`, API step, when you enter key and secret
+    *   - :guilabel:`Start Configuration`, account step, when you enter Project ID and secret
         - ``POST {end_point}v1/integration/ping``
         - ``api_key``, ``api_secret``, ``platform`` (``typo3``), ``plugin_version``.
           On success the values are saved in the site settings.
-    *   - :guilabel:`Start Configuration`, API step, when the site settings already hold
+    *   - :guilabel:`Start Configuration`, account step, when the site settings already hold
           key and secret
         - ``POST {end_point}v1/integration/ping``
         - The same fields, with the stored key and secret, to the stored endpoint. Nothing

@@ -72,15 +72,15 @@ template is included.
 Step 3: Enter your API credentials (optional)
 ---------------------------------------------
 
-You need the :guilabel:`API Key` and :guilabel:`API Secret` from step 3 of your
+You need the :guilabel:`Project ID` and :guilabel:`API Secret` from step 3 of your
 project's TYPO3 assistant on the platform (see :ref:`introduction-platform`). Two ways to
 enter them:
 
-*   In the API step of :guilabel:`Start Configuration` (step 4 below). The extension
+*   In the account step of :guilabel:`Start Configuration` (step 4 below). The extension
     checks them against the platform and saves them in the site settings.
 *   In the site settings, before or after step 4: :guilabel:`Site Management > Settings`,
     select your site and click :guilabel:`Edit Settings`, open
-    :guilabel:`CodingFreaks CookieManager`, fill in :guilabel:`Project ID (API key)` and
+    :guilabel:`CodingFreaks CookieManager`, fill in :guilabel:`Project ID` and
     :guilabel:`API secret`, save and clear all caches. For a secret in an environment
     variable, see :ref:`extension-settings-versioned`.
 
@@ -90,7 +90,7 @@ reports itself to the platform and sends its configuration. The assistant on the
 shows the extension as connected afterwards.
 
 The extension does not connect to your project by itself. The project only hears from it
-when you click :guilabel:`Check API Integration`, pass the API step of
+when you click :guilabel:`Check API Integration`, pass the account step of
 :guilabel:`Start Configuration`, import a scan, or save a record in
 :guilabel:`Cookie Settings` (the last two only with key and secret set).
 
@@ -118,10 +118,13 @@ the module offers two ways:
 
 #.  :guilabel:`Feedback Configuration`: a question about usage data. The answer is stored
     in ``allow_data_collection``. This version sends no usage data either way.
-#.  :guilabel:`API Setup (Optional)`: key and secret, see step 3. Skip it to use the
-    extension without the platform. If the site settings already hold credentials, the
-    step only checks them against the stored endpoint and saves nothing. A failed check
-    shows the error, and the wizard goes on.
+#.  :guilabel:`Account`: two cards side by side. :guilabel:`With a free account` links to
+    the registration and takes Project ID and API secret, see step 3.
+    :guilabel:`Continue without account` uses the extension without the platform.
+    :guilabel:`Next` with both fields empty asks once before it goes on without an
+    account. If the site settings already hold credentials, the step only checks them
+    against the stored endpoint and saves nothing. A failed check shows the error, and
+    the wizard goes on.
 #.  :guilabel:`Finishing`: the checkbox :guilabel:`Block scripts and iframes that are not
     assigned to a service` (off by default) sets ``script_blocking`` once the import has
     succeeded. It also blocks your site's own JavaScript files unless they carry

@@ -87,9 +87,9 @@ Where to get the credentials
     create a project for your site.
 #.  Open the project's integration assistant and choose TYPO3.
 #.  Step 3 of the assistant (:guilabel:`Enter your API credentials`) shows
-    :guilabel:`API Key` and :guilabel:`API Secret`.
-#.  In TYPO3 the key goes into :guilabel:`Project ID (API key)`, the secret into
-    :guilabel:`API secret`. Enter them in the API step of :guilabel:`Start Configuration`,
+    :guilabel:`Project ID` and :guilabel:`API Secret`.
+#.  In TYPO3 the Project ID goes into :guilabel:`Project ID`, the secret into
+    :guilabel:`API secret`. Enter them in the account step of :guilabel:`Start Configuration`,
     in :guilabel:`Site Management > Settings`, or in :file:`settings.yaml`
     (see :ref:`extension-settings-versioned`).
 

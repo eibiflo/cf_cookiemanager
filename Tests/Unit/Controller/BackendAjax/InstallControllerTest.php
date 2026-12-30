@@ -173,6 +173,57 @@ final class InstallControllerTest extends UnitTestCase
         self::assertNotContains('script_blocking', $writtenKeys);
     }
 
+    #[Test]
+    public function incompleteCredentialsAreNotSentAndTheMessageNamesTheProjectId(): void
+    {
+        $this->requestFactory->expects(self::never())->method('request');
+        $this->configService->expects(self::never())->method('saveApiCredentials');
+
+        $response = $this->subject->checkApiDataAction($this->postRequest([
+            'apiKey' => 'project-id',
+            'apiSecret' => '',
+            'endPointUrl' => 'https://stored.example/api/',
+            'currentStorage' => '1',
+        ]));
+        $result = json_decode((string)$response->getBody(), true);
+
+        self::assertFalse($result['integrationSuccess']);
+        self::assertSame('Project ID, API secret and endpoint URL are required.', $result['message']);
+    }
+
+    /**
+     * The setup step "Without an account" promises that the presets install without
+     * credentials. The dataset requests must carry neither Project ID nor API secret.
+     */
+    #[Test]
+    public function presetRequestsCarryNoCredentials(): void
+    {
+        $this->configService->method('getApiCredentials')
+            ->willReturn(new ApiCredentials('stored-key', 'stored-secret', 'https://stored.example/api/'));
+
+        $requests = [];
+        $this->requestFactory->method('request')
+            ->willReturnCallback(function (string $url, string $method, array $options) use (&$requests): Response {
+                $requests[] = ['url' => $url, 'method' => $method, 'options' => $options];
+                return $this->jsonResponse([]);
+            });
+
+        $this->subject->installDatasetsAction($this->postRequest([
+            'storageUid' => '1',
+            'consentType' => 'opt-out',
+            'endPointUrl' => 'https://stored.example/api/',
+        ]));
+
+        self::assertNotEmpty($requests);
+        self::assertSame('https://stored.example/api/frontends/en', $requests[0]['url']);
+        foreach ($requests as $request) {
+            self::assertSame('GET', $request['method']);
+            $serialized = json_encode($request, JSON_THROW_ON_ERROR);
+            self::assertStringNotContainsString('stored-key', $serialized);
+            self::assertStringNotContainsString('stored-secret', $serialized);
+        }
+    }
+
     private function postRequest(array $body): ServerRequest
     {
         return (new ServerRequest('https://example.com/typo3/ajax', 'POST'))->withParsedBody($body);

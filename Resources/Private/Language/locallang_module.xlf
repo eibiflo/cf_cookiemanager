@@ -25,9 +25,6 @@
 			</trans-unit>
 
 			<!-- ==================== Shared ==================== -->
-			<trans-unit id="shared.optional" resname="shared.optional">
-				<source>(optional)</source>
-			</trans-unit>
 			<trans-unit id="shared.loading" resname="shared.loading">
 				<source>Loading...</source>
 			</trans-unit>
@@ -80,7 +77,7 @@
 				<source>Step 01 - Feedback Configuration</source>
 			</trans-unit>
 			<trans-unit id="index.onboarding.step2.nav" resname="index.onboarding.step2.nav">
-				<source>Step 02 - API Setup (Optional)</source>
+				<source>Step 02 - Account</source>
 			</trans-unit>
 			<trans-unit id="index.onboarding.step3.nav" resname="index.onboarding.step3.nav">
 				<source>3. Finishing</source>
@@ -118,63 +115,30 @@
 				<source>* By Opt-In you confirm the &lt;a class="text-decoration-underline" target="_blank" href="https://coding-freaks.com/privacy"&gt; Global-Terms of CodingFreaks&lt;/a&gt;</source>
 			</trans-unit>
 
-			<!-- ==================== Onboarding: step 2 (API) ==================== -->
+			<!-- ==================== Onboarding: step 2 (account) ==================== -->
 			<trans-unit id="index.onboarding.step2.heading" resname="index.onboarding.step2.heading">
-				<source>API Configuration</source>
+				<source>How do you want to use the extension?</source>
 			</trans-unit>
-			<trans-unit id="index.onboarding.step2.skipNote" resname="index.onboarding.step2.skipNote">
-				<source>You can skip this step and add full API-Integration later.</source>
+			<trans-unit id="index.onboarding.account.heading" resname="index.onboarding.account.heading">
+				<source>With a free account</source>
 			</trans-unit>
-			<trans-unit id="index.onboarding.step2.intro" resname="index.onboarding.step2.intro" xml:space="preserve">
-				<source>To optimally use the Extension and our API services, these features are exclusively available to API users (Free).&lt;br&gt;Sign up now for a free Open-Beta account on &lt;a target="_blank" href="https://app.coding-freaks.com/register"&gt;CodingFreaks&lt;/a&gt; to get the most out of the Cookiemanager Extension!</source>
+			<trans-unit id="index.onboarding.account.benefit.consentScan" resname="index.onboarding.account.benefit.consentScan">
+				<source>Scans also check after consent and find services that only load then.</source>
 			</trans-unit>
-			<trans-unit id="index.onboarding.feature.header.feature" resname="index.onboarding.feature.header.feature">
-				<source>Feature</source>
+			<trans-unit id="index.onboarding.account.benefit.morePages" resname="index.onboarding.account.benefit.morePages">
+				<source>Scans cover more than 10 pages.</source>
 			</trans-unit>
-			<trans-unit id="index.onboarding.feature.header.withApi" resname="index.onboarding.feature.header.withApi">
-				<source>With API Key</source>
+			<trans-unit id="index.onboarding.account.benefit.report" resname="index.onboarding.account.benefit.report">
+				<source>The full scan report on the platform compares the scan with your banner.</source>
 			</trans-unit>
-			<trans-unit id="index.onboarding.feature.header.noApi" resname="index.onboarding.feature.header.noApi">
-				<source>No API Key</source>
+			<trans-unit id="index.onboarding.account.create" resname="index.onboarding.account.create">
+				<source>Create free account</source>
 			</trans-unit>
-			<trans-unit id="index.onboarding.feature.presets.name" resname="index.onboarding.feature.presets.name">
-				<source>Cookie-Database Presets</source>
-			</trans-unit>
-			<trans-unit id="index.onboarding.feature.presets.desc" resname="index.onboarding.feature.presets.desc">
-				<source>Predefined cookie configurations for common services.</source>
-			</trans-unit>
-			<trans-unit id="index.onboarding.feature.updates.name" resname="index.onboarding.feature.updates.name">
-				<source>Cookie-Database Updates</source>
-			</trans-unit>
-			<trans-unit id="index.onboarding.feature.updates.desc" resname="index.onboarding.feature.updates.desc">
-				<source>Update and merge interface for local datasets and cookie database changes.</source>
-			</trans-unit>
-			<trans-unit id="index.onboarding.feature.scanner.name" resname="index.onboarding.feature.scanner.name">
-				<source>Cookie-Scanner Integration</source>
-			</trans-unit>
-			<trans-unit id="index.onboarding.feature.scanner.desc" resname="index.onboarding.feature.scanner.desc">
-				<source>Scan for Cookies and Services used on your Website</source>
-			</trans-unit>
-			<trans-unit id="index.onboarding.feature.scanner.noApi" resname="index.onboarding.feature.scanner.noApi" xml:space="preserve">
-				<source>Max 10. Pages &lt;br&gt; (only Pre-Consent check, no configuration suggestions)</source>
-			</trans-unit>
-			<trans-unit id="index.onboarding.feature.sharedConfig.name" resname="index.onboarding.feature.sharedConfig.name">
-				<source>Shared Local Config</source>
-			</trans-unit>
-			<trans-unit id="index.onboarding.feature.sharedConfig.desc" resname="index.onboarding.feature.sharedConfig.desc">
-				<source>To classify services that appear as 'unknown' in your Scan Preview, submit your local cookie and service configuration to the Cookie Scanner.</source>
-			</trans-unit>
-			<trans-unit id="index.onboarding.feature.thumbnail.name" resname="index.onboarding.feature.thumbnail.name">
-				<source>Thumbnail API</source>
-			</trans-unit>
-			<trans-unit id="index.onboarding.feature.thumbnail.desc" resname="index.onboarding.feature.thumbnail.desc">
-				<source>Generates thumbnails for Blocked iFrame previews.</source>
-			</trans-unit>
-			<trans-unit id="index.onboarding.feature.thumbnail.noApi" resname="index.onboarding.feature.thumbnail.noApi">
-				<source>soon only for API user, limited rate-limit for non-API users</source>
+			<trans-unit id="index.onboarding.account.existing" resname="index.onboarding.account.existing">
+				<source>Already have an account?</source>
 			</trans-unit>
 			<trans-unit id="index.onboarding.apiKey.label" resname="index.onboarding.apiKey.label">
-				<source>Project ID (API key)</source>
+				<source>Project ID</source>
 			</trans-unit>
 			<trans-unit id="index.onboarding.apiSecret.label" resname="index.onboarding.apiSecret.label">
 				<source>API secret</source>
@@ -185,16 +149,22 @@
 			<trans-unit id="index.onboarding.apiStored.message" resname="index.onboarding.apiStored.message">
 				<source>Project ID %s is already configured for this site. When you continue, the connection is checked with the stored values.</source>
 			</trans-unit>
-			<trans-unit id="index.onboarding.noApiKey" resname="index.onboarding.noApiKey" xml:space="preserve">
-				<source>&lt;span class="fw-bold"&gt;No API Key?&lt;/span&gt;&lt;br&gt;&lt;a href="https://app.coding-freaks.com/register" target="_blank"&gt;Register for a free beta Account to get all API-Features for free&lt;/a&gt;</source>
+			<trans-unit id="index.onboarding.noAccount.heading" resname="index.onboarding.noAccount.heading">
+				<source>Without an account</source>
+			</trans-unit>
+			<trans-unit id="index.onboarding.noAccount.text" resname="index.onboarding.noAccount.text">
+				<source>The banner and the cookie database with its updates work without an account. Scans cover up to 10 pages and only check before consent.</source>
+			</trans-unit>
+			<trans-unit id="index.onboarding.noAccount.continue" resname="index.onboarding.noAccount.continue">
+				<source>Continue without account</source>
 			</trans-unit>
 
 			<!-- ==================== Onboarding: step 3 (finish) ==================== -->
 			<trans-unit id="index.onboarding.scriptBlocking.label" resname="index.onboarding.scriptBlocking.label">
-				<source>Block scripts and iframes that are not assigned to a service</source>
+				<source>Block scripts and iframes without a service</source>
 			</trans-unit>
 			<trans-unit id="index.onboarding.scriptBlocking.desc" resname="index.onboarding.scriptBlocking.desc">
-				<source>Blocks every script and iframe that is not assigned to a service in your banner. This also blocks your site's own JavaScript files unless they carry data-script-blocking-disabled="true". Check your site after enabling it. You can change this later in the site settings under "Block scripts and iframes that are not assigned to a service".</source>
+				<source>Also blocks your own JavaScript files without data-script-blocking-disabled="true". Check your site afterwards.</source>
 			</trans-unit>
 			<trans-unit id="index.onboarding.step3.heading" resname="index.onboarding.step3.heading">
 				<source>Done! 🎉</source>
@@ -326,7 +296,7 @@
 				<source>Consent tracking enabled:</source>
 			</trans-unit>
 			<trans-unit id="home.setting.blockIframes" resname="home.setting.blockIframes">
-				<source>Block scripts and iframes that are not assigned to a service:</source>
+				<source>Block scripts and iframes without a service:</source>
 			</trans-unit>
 			<trans-unit id="home.setting.hideFromBots" resname="home.setting.hideFromBots">
 				<source>Cookiebanner hidden from Bots:</source>

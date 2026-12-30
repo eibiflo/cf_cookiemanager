@@ -94,8 +94,8 @@ settings:
     default: false
 
   plugin.tx_cfcookiemanager_cookiefrontend.frontend.scan_api_key:
-    label: 'Project ID (API key) (optional)'
-    description: 'Identifies your project on the CodingFreaks platform. Copy it from the TYPO3 integration step of your project on the platform, where it is labelled "API Key". Leave empty to use the extension without the platform.'
+    label: 'Project ID (optional)'
+    description: 'Identifies your project on the CodingFreaks platform. Copy it from the TYPO3 integration step of your project on the platform. Leave empty to use the extension without the platform.'
     category: CodingFreaksCookieManager.frontend
     type: string
     default: ''
@@ -122,8 +122,8 @@ settings:
     default: true
 
   plugin.tx_cfcookiemanager_cookiefrontend.frontend.script_blocking:
-    label: 'Block scripts and iframes that are not assigned to a service'
-    description: 'Blocks every script and iframe that is not assigned to a service in your banner. This also blocks your site''s own JavaScript files unless they carry data-script-blocking-disabled="true". Check your site after enabling it.'
+    label: 'Block scripts and iframes without a service'
+    description: 'Also blocks your own JavaScript files without data-script-blocking-disabled="true". Check your site afterwards.'
     category: CodingFreaksCookieManager.frontend
     type: bool
     default: false

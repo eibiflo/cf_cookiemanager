@@ -146,101 +146,11 @@
 
                                         </div>
 
-                                        <!-- Schritt 2: API Key -->
+                                        <!-- Step 2: account -->
                                         <div class="cf-step-content" data-step="2">
                                             <div class="cf-step-header">
-                                                <h2 class="fw-bold"><f:translate key="{llp}index.onboarding.step2.heading" /> <span class="fw-normal small"><f:translate key="{llp}shared.optional" /></span></h2>
-
-                                                <div class="cf-step-header-alert">
-                                                    <core:icon identifier="actions-info-circle" size="small" /> <f:translate key="{llp}index.onboarding.step2.skipNote" />
-                                                </div>
-
+                                                <h2 class="fw-bold"><f:translate key="{llp}index.onboarding.step2.heading" /></h2>
                                             </div>
-                                            <p>
-                                                <f:format.raw><f:translate key="{llp}index.onboarding.step2.intro" /></f:format.raw>
-                                            </p>
-
-                                            <div class="cf-feature-table-flex">
-                                                <!-- Header -->
-                                                <div class="cf-feature-row cf-feature-header">
-                                                    <div class="cf-feature-cell cf-feature-name"><f:translate key="{llp}index.onboarding.feature.header.feature" /></div>
-                                                    <div class="cf-feature-cell cf-feature-api text-center"><f:translate key="{llp}index.onboarding.feature.header.withApi" /></div>
-                                                    <div class="cf-feature-cell cf-feature-no-api text-center"><f:translate key="{llp}index.onboarding.feature.header.noApi" /></div>
-                                                </div>
-
-                                                <!-- Cookie-Database Presets -->
-                                                <div class="cf-feature-row">
-                                                    <div class="cf-feature-cell cf-feature-name">
-                                                        <p class="fw-bold m-0"><f:translate key="{llp}index.onboarding.feature.presets.name" /></p>
-                                                        <span class="feature-description"><f:translate key="{llp}index.onboarding.feature.presets.desc" /></span>
-                                                    </div>
-                                                    <div class="cf-feature-cell cf-feature-api text-center">
-                                                        <core:icon identifier="actions-check-badge-alt" size="small"/>
-                                                    </div>
-                                                    <div class="cf-feature-cell cf-feature-no-api text-center">
-                                                        <core:icon identifier="actions-check-badge-alt" size="small"/>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Cookie-Database Updates -->
-                                                <div class="cf-feature-row">
-                                                    <div class="cf-feature-cell cf-feature-name">
-                                                        <p class="fw-bold m-0"><f:translate key="{llp}index.onboarding.feature.updates.name" /></p>
-                                                        <span class="feature-description"><f:translate key="{llp}index.onboarding.feature.updates.desc" /></span>
-                                                    </div>
-                                                    <div class="cf-feature-cell cf-feature-api text-center">
-                                                        <core:icon identifier="actions-check-badge-alt" size="small"/>
-                                                    </div>
-                                                    <div class="cf-feature-cell cf-feature-no-api text-center">
-                                                        <core:icon identifier="actions-check-badge-alt" size="small"/>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Cookie-Scanner Integration -->
-                                                <div class="cf-feature-row">
-                                                    <div class="cf-feature-cell cf-feature-name">
-                                                        <p class="fw-bold m-0"><f:translate key="{llp}index.onboarding.feature.scanner.name" /></p>
-                                                        <span class="feature-description"><f:translate key="{llp}index.onboarding.feature.scanner.desc" /></span>
-                                                    </div>
-                                                    <div class="cf-feature-cell cf-feature-api text-center">
-                                                        <core:icon identifier="actions-check-badge-alt" size="small"/>
-                                                    </div>
-                                                    <div class="cf-feature-cell cf-feature-no-api text-center">
-                                                        <f:format.raw><f:translate key="{llp}index.onboarding.feature.scanner.noApi" /></f:format.raw>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Shared Local Config -->
-                                                <div class="cf-feature-row">
-                                                    <div class="cf-feature-cell cf-feature-name">
-                                                        <p class="fw-bold m-0"><f:translate key="{llp}index.onboarding.feature.sharedConfig.name" /></p>
-                                                        <span class="feature-description"><f:translate key="{llp}index.onboarding.feature.sharedConfig.desc" /></span>
-                                                    </div>
-                                                    <div class="cf-feature-cell cf-feature-api text-center">
-                                                        <core:icon identifier="actions-check-badge-alt" size="small"/>
-                                                    </div>
-                                                    <div class="cf-feature-cell cf-feature-no-api text-center">
-                                                        <core:icon identifier="actions-close" size="small"/>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Thumbnail API -->
-                                                <div class="cf-feature-row">
-                                                    <div class="cf-feature-cell cf-feature-name">
-                                                        <p class="fw-bold m-0"><f:translate key="{llp}index.onboarding.feature.thumbnail.name" /></p>
-                                                        <span class="feature-description"><f:translate key="{llp}index.onboarding.feature.thumbnail.desc" /></span>
-                                                    </div>
-                                                    <div class="cf-feature-cell cf-feature-api text-center">
-                                                        <core:icon identifier="actions-check-badge-alt" size="small"/>
-                                                    </div>
-                                                    <div class="cf-feature-cell cf-feature-no-api text-center">
-                                                        <f:translate key="{llp}index.onboarding.feature.thumbnail.noApi" />
-                                                    </div>
-                                                </div>
-                                            </div>
-
-
-
 
                                             <f:if condition="{storedApiKey}">
                                                 <f:then>
@@ -249,24 +159,42 @@
                                                     <f:be.infobox title="{f:translate(key: '{llp}index.onboarding.apiStored.title')}" message="{f:translate(key: '{llp}index.onboarding.apiStored.message', arguments: {0: storedApiKey})}" state="0" />
                                                 </f:then>
                                                 <f:else>
-                                                    <div class="form-group">
-                                                        <label class="fw-bold" for="apiKey"><f:translate key="{llp}index.onboarding.apiKey.label" /> <span class="fw-normal"><f:translate key="{llp}shared.optional" /></span></label>
-                                                        <input type="text" id="apiKey" class="form-control" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="{f:translate(key: '{llp}index.onboarding.apiKey.label')}">
-                                                    </div>
+                                                    <div class="cf-account-choice">
+                                                        <div class="cf-account-card">
+                                                            <h3><f:translate key="{llp}index.onboarding.account.heading" /></h3>
+                                                            <ul class="cf-account-benefits">
+                                                                <li><core:icon identifier="actions-check" size="small" /> <span><f:translate key="{llp}index.onboarding.account.benefit.consentScan" /></span></li>
+                                                                <li><core:icon identifier="actions-check" size="small" /> <span><f:translate key="{llp}index.onboarding.account.benefit.morePages" /></span></li>
+                                                                <li><core:icon identifier="actions-check" size="small" /> <span><f:translate key="{llp}index.onboarding.account.benefit.report" /></span></li>
+                                                            </ul>
+                                                            <div class="cf-account-action">
+                                                                <a class="btn btn-primary" href="https://app.coding-freaks.com/register" target="_blank" rel="noopener noreferrer"><f:translate key="{llp}index.onboarding.account.create" /></a>
+                                                            </div>
 
-                                                    <div class="form-group">
-                                                        <label class="fw-bold" for="apiSecret"><f:translate key="{llp}index.onboarding.apiSecret.label" /> <span class="fw-normal"><f:translate key="{llp}shared.optional" /></span></label>
-                                                        <!-- new-password: browsers ignore "off" on password fields and would fill in the backend login -->
-                                                        <input type="password" id="apiSecret" class="form-control" autocomplete="new-password" data-1p-ignore data-lpignore="true" placeholder="{f:translate(key: '{llp}index.onboarding.apiSecret.label')}">
-                                                    </div>
+                                                            <p class="fw-bold mb-2"><f:translate key="{llp}index.onboarding.account.existing" /></p>
+                                                            <div class="form-group">
+                                                                <label for="apiKey"><f:translate key="{llp}index.onboarding.apiKey.label" /></label>
+                                                                <input type="text" id="apiKey" class="form-control" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true">
+                                                            </div>
 
-                                                    <div class="cf-api-info">
-                                                        <p><f:format.raw><f:translate key="{llp}index.onboarding.noApiKey" /></f:format.raw></p>
+                                                            <div class="form-group mb-0">
+                                                                <label for="apiSecret"><f:translate key="{llp}index.onboarding.apiSecret.label" /></label>
+                                                                <!-- new-password: browsers ignore "off" on password fields and would fill in the backend login -->
+                                                                <input type="password" id="apiSecret" class="form-control" autocomplete="new-password" data-1p-ignore data-lpignore="true">
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="cf-account-card">
+                                                            <h3><f:translate key="{llp}index.onboarding.noAccount.heading" /></h3>
+                                                            <p><f:translate key="{llp}index.onboarding.noAccount.text" /></p>
+                                                            <div class="cf-account-action">
+                                                                <button type="button" class="btn btn-default cf-continue-without-account"><f:translate key="{llp}index.onboarding.noAccount.continue" /></button>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </f:else>
                                             </f:if>
                                         </div>
-
                                         <!-- Schritt 3: Fertigstellung -->
                                         <div class="cf-step-content" data-step="3">
                                             <div class="cf-step-header">

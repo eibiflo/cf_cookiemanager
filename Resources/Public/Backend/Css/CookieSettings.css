@@ -88,6 +88,7 @@
   margin-bottom: 5px;
 }
 .cf-onboarding-container .cf-onboarding-content .form-group input[type=text],
+.cf-onboarding-container .cf-onboarding-content .form-group input[type=password],
 .cf-onboarding-container .cf-onboarding-content .form-group select {
   width: 100%;
   padding: 8px;
@@ -141,52 +142,43 @@
   font-weight: bold;
   border: solid 1px var(--typo3-state-success-bg);
 }
-.cf-onboarding-container .cf-onboarding-content .cf-feature-table-flex {
-  display: flex;
-  flex-direction: column;
-  border-radius: 4px;
-  overflow: hidden;
-  margin-bottom: 20px;
-}
-.cf-onboarding-container .cf-onboarding-content .cf-feature-row {
-  display: flex;
-  border-bottom: 1px solid var(--typo3-component-border-color);
-}
-.cf-onboarding-container .cf-onboarding-content .cf-feature-row:last-child {
-  border-bottom: none;
-}
-.cf-onboarding-container .cf-onboarding-content .cf-feature-header {
-  background: var(--typo3-surface-container-high);
-  color: var(--typo3-text-color-base);
-  padding: 10px 0;
-  border-radius: 8px;
-  font-weight: bold;
-  border: none;
-}
-.cf-onboarding-container .cf-onboarding-content .cf-feature-cell {
-  padding: 0.75em;
-}
-.cf-onboarding-container .cf-onboarding-content .cf-feature-name {
-  flex: 3;
-}
-.cf-onboarding-container .cf-onboarding-content .cf-feature-api, .cf-onboarding-container .cf-onboarding-content .cf-feature-no-api {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.cf-onboarding-container .cf-onboarding-content .cf-account-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
 @media (max-width: 768px) {
-  .cf-onboarding-container .cf-onboarding-content .cf-feature-row {
-    flex-direction: column;
+  .cf-onboarding-container .cf-onboarding-content .cf-account-choice {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .cf-onboarding-container .cf-onboarding-content .cf-feature-api, .cf-onboarding-container .cf-onboarding-content .cf-feature-no-api {
-    padding-left: 1.5em;
-    justify-content: flex-start;
-  }
-  .cf-onboarding-container .cf-onboarding-content .cf-feature-header .cf-feature-api,
-  .cf-onboarding-container .cf-onboarding-content .cf-feature-header .cf-feature-no-api {
-    display: none;
-  }
+}
+.cf-onboarding-container .cf-onboarding-content .cf-account-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid var(--typo3-component-border-color);
+  border-radius: 8px;
+  background: var(--typo3-surface-container-lowest);
+  color: var(--typo3-text-color-base);
+}
+.cf-onboarding-container .cf-onboarding-content .cf-account-card h3 {
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin: 0 0 15px;
+}
+.cf-onboarding-container .cf-onboarding-content .cf-account-card .cf-account-benefits {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 15px;
+}
+.cf-onboarding-container .cf-onboarding-content .cf-account-card .cf-account-benefits li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+.cf-onboarding-container .cf-onboarding-content .cf-account-card .cf-account-action {
+  margin-bottom: 20px;
 }
 .cf-onboarding-container .cf-onboarding-content .cf-tutorial-teaser {
   background: var(--typo3-surface-container-base);

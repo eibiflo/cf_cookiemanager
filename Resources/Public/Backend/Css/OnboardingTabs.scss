@@ -107,6 +107,7 @@
       }
 
       input[type="text"],
+      input[type="password"],
       select {
         width: 100%;
         padding: 8px;
@@ -171,60 +172,47 @@
       }
     }
 
-    .cf-feature-table-flex {
+    // Step 2: two cards of equal size, side by side, stacked on narrow widths
+    .cf-account-choice {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+
+      @media (max-width: 768px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .cf-account-card {
       display: flex;
       flex-direction: column;
-      border-radius: 4px;
-      overflow: hidden;
-      margin-bottom: 20px;
-    }
-
-    .cf-feature-row {
-      display: flex;
-      border-bottom: 1px solid var(--typo3-component-border-color);
-    }
-
-    .cf-feature-row:last-child {
-      border-bottom: none;
-    }
-
-    .cf-feature-header {
-      background: var(--typo3-surface-container-high);
-      color: var(--typo3-text-color-base);
-      padding: 10px 0;
+      padding: 20px;
+      border: 1px solid var(--typo3-component-border-color);
       border-radius: 8px;
-      font-weight: bold;
-      border: none;
-    }
+      background: var(--typo3-surface-container-lowest);
+      color: var(--typo3-text-color-base);
 
-    .cf-feature-cell {
-      padding: 0.75em;
-    }
-
-    .cf-feature-name {
-      flex: 3;
-    }
-
-    .cf-feature-api, .cf-feature-no-api {
-      flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    @media (max-width: 768px) {
-      .cf-feature-row {
-        flex-direction: column;
+      h3 {
+        font-size: 1.1rem;
+        font-weight: bold;
+        margin: 0 0 15px;
       }
 
-      .cf-feature-api, .cf-feature-no-api {
-        padding-left: 1.5em;
-        justify-content: flex-start;
+      .cf-account-benefits {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 15px;
+
+        li {
+          display: flex;
+          gap: 8px;
+          align-items: flex-start;
+          margin-bottom: 8px;
+        }
       }
 
-      .cf-feature-header .cf-feature-api,
-      .cf-feature-header .cf-feature-no-api {
-        display: none;
+      .cf-account-action {
+        margin-bottom: 20px;
       }
     }
 

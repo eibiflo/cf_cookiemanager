@@ -310,7 +310,7 @@ final class InstallController
         if (empty($apiKey) || empty($apiSecret) || empty($endPointUrl)) {
             $response->getBody()->write(json_encode([
                 'integrationSuccess' => false,
-                'message' => 'API Key, API Secret, and Endpoint URL are required.',
+                'message' => 'Project ID, API secret and endpoint URL are required.',
             ], JSON_THROW_ON_ERROR));
             return $response;
         }
@@ -326,7 +326,7 @@ final class InstallController
 
         // Check if $apiData is an array and has the 'success' key
         $integrationSuccess = is_array($apiData) && ($apiData['success'] ?? false) === true;
-        $message = $apiData['message'] ?? 'API check failed, maybe Firewall Issues?.';
+        $message = $apiData['message'] ?? 'The connection failed. Check the Project ID and the API secret. If both are right, a firewall may block the request to the platform.';
         $notices = $this->extractPingNotices($apiData);
 
         if ($integrationSuccess && !$useStoredCredentials) {
@@ -403,7 +403,7 @@ final class InstallController
             $response->getBody()->write(json_encode([
                 'connectionSuccess' => false,
                 'configured' => false,
-                'message' => 'API credentials are not configured. Please set up your API key and secret first.',
+                'message' => 'API credentials are not configured. Please set up your Project ID and API secret first.',
             ], JSON_THROW_ON_ERROR));
             return $response;
         }

@@ -5,9 +5,10 @@
  * and offline dataset upload functionality.
  */
 import RegularEvent from '@typo3/core/event/regular-event.js';
+import Severity from '@typo3/backend/severity.js';
 import { lll } from '@typo3/core/lit-helper.js';
 import { ajaxPost } from '@codingfreaks/cf-cookiemanager/Backend/Utility/AjaxHelper.js';
-import { showSuccess, showError, showConfirm, showWarning } from '@codingfreaks/cf-cookiemanager/Backend/Utility/ModalHelper.js';
+import { showSuccess, showError, showConfirm, showWarning, showAdvanced } from '@codingfreaks/cf-cookiemanager/Backend/Utility/ModalHelper.js';
 import { toggleById } from '@codingfreaks/cf-cookiemanager/Backend/Utility/SpinnerHelper.js';
 
 /**
@@ -100,7 +101,7 @@ function validateApiStep() {
     const apiKey = document.getElementById('apiKey').value;
     const apiSecret = document.getElementById('apiSecret').value;
 
-    // If both API Key and Secret are empty, skip validation
+    // Project ID and API secret both empty: the site goes on without an account
     if (!apiKey && !apiSecret) {
         return { valid: true, apiKey, apiSecret, apiUrl, currentStorage, skipValidation: true };
     }
@@ -116,6 +117,40 @@ function validateApiStep() {
     });
 
     return { valid, apiKey, apiSecret, apiUrl, currentStorage, skipValidation: false };
+}
+
+/**
+ * Asks once whether the site should go on without an account.
+ *
+ * Uses the TYPO3 Modal API (Modal.advanced), available in TYPO3 13 and 14. Closing the
+ * dialog without a choice counts as "Back", so nothing happens.
+ *
+ * @param {Function} onContinue - Called when the user continues without an account
+ */
+function confirmWithoutAccount(onContinue) {
+    showAdvanced({
+        title: lll('js.install.noAccount.title'),
+        content: lll('js.install.noAccount.message'),
+        severity: Severity.info,
+        buttons: [
+            {
+                text: lll('js.install.noAccount.back'),
+                btnClass: 'btn-default',
+                name: 'back',
+                active: true,
+                trigger: (event, modal) => modal.hideModal()
+            },
+            {
+                text: lll('js.install.noAccount.continue'),
+                btnClass: 'btn-primary',
+                name: 'continue',
+                trigger: (event, modal) => {
+                    modal.hideModal();
+                    onContinue();
+                }
+            }
+        ]
+    });
 }
 
 /**
@@ -160,7 +195,14 @@ new RegularEvent('click', function(e) {
     const installBtn = document.querySelector('.cf-install-btn');
 
     let currentStep = 1;
+    // Set once the user chose to go on without an account, so the question comes only once
+    let withoutAccountConfirmed = false;
     updateStep(currentStep, steps, contents, prevBtn, nextBtn, installBtn);
+
+    const goToStep = (step) => {
+        currentStep = step;
+        updateStep(currentStep, steps, contents, prevBtn, nextBtn, installBtn);
+    };
 
     restoreWizardState(currentStorage);
     document.querySelectorAll('input[name="consentType"], #scriptBlocking').forEach(input => {
@@ -191,13 +233,19 @@ new RegularEvent('click', function(e) {
             if (!validation.valid) return;
 
             if (validation.skipValidation) {
-                currentStep++;
-                updateStep(currentStep, steps, contents, prevBtn, nextBtn, installBtn);
+                if (withoutAccountConfirmed) {
+                    goToStep(3);
+                    return;
+                }
+                confirmWithoutAccount(() => {
+                    withoutAccountConfirmed = true;
+                    goToStep(3);
+                });
                 return;
             }
 
             if (validation.stored) {
-                // The step is optional: a failed check is reported, but does not block the setup
+                // A failed check of stored values is reported, but does not block the setup
                 try {
                     const result = await ajaxPost('cfcookiemanager_checkapidata', {
                         useStoredCredentials: '1',
@@ -241,6 +289,15 @@ new RegularEvent('click', function(e) {
             }
         }
     });
+
+    // "Continue without account" on the card is an explicit choice, so it does not ask again
+    const withoutAccountBtn = document.querySelector('.cf-continue-without-account');
+    if (withoutAccountBtn) {
+        withoutAccountBtn.addEventListener('click', () => {
+            withoutAccountConfirmed = true;
+            goToStep(3);
+        });
+    }
 
     // Install button handler
     installBtn.addEventListener('click', async function() {

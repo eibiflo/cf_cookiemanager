@@ -91,7 +91,7 @@ All settings
     *   - ``scan_api_key``
         - string
         - (empty)
-        - :guilabel:`Project ID (API key)`. Identifies your project on the CodingFreaks
+        - :guilabel:`Project ID`. Identifies your project on the CodingFreaks
           platform. It is rendered into the page source as an attribute of the banner
           script. See :ref:`introduction-platform`.
     *   - ``scan_api_secret``
@@ -114,7 +114,7 @@ All settings
     *   - ``script_blocking``
         - bool
         - ``false``
-        - :guilabel:`Block scripts and iframes that are not assigned to a service`.
+        - :guilabel:`Block scripts and iframes without a service`.
           Blocks scripts with ``src`` (from any host, your own included) and iframes from
           other hosts that match no service. They never load, consent does not release
           them: a script gets ``type="text/plain"`` and ``data-service="unknown"``, an
@@ -150,7 +150,7 @@ All settings
     Two backend actions write settings for you. :guilabel:`Install Presets` in
     :guilabel:`Start Configuration` writes ``allow_data_collection``, and
     ``script_blocking`` once the import has succeeded (as TypoScript constants on sites
-    without the site set). The API step of :guilabel:`Start Configuration` writes
+    without the site set). The account step of :guilabel:`Start Configuration` writes
     ``scan_api_key`` and ``scan_api_secret`` and sets ``thumbnail_api_enabled`` to
     ``true``, once the platform accepts newly entered values. If the site settings
     already hold key and secret, the step only checks them against the stored endpoint
@@ -201,7 +201,7 @@ Checked against TYPO3 13.4:
 So, when you use the placeholder:
 
 #.  Add the three keys to :file:`settings.yaml` by hand and commit the file.
-#.  In :guilabel:`Start Configuration`, the API step then only checks the stored values.
+#.  In :guilabel:`Start Configuration`, the account step then only checks the stored values.
     Do not type key and secret there: typed values are saved as plain text.
 #.  Test the connection any time with :guilabel:`Check API Integration` in the
     :guilabel:`Administration` tab. It only reads the settings.

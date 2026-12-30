@@ -63,7 +63,7 @@ final class SettingsBackendModuleCest
 
     /**
      * This Test runs the onboarding wizard to import cookie data from the API.
-     * It walks through all 3 steps: consent, API key (skip), and install.
+     * It walks through all 3 steps: consent, account (continue without), and install.
      * @test
      */
     public function startConfigurationWizardImportsData(BackendTester $I): void
@@ -86,8 +86,16 @@ final class SettingsBackendModuleCest
         $I->click('.cf-next-btn');
         $I->wait(1);
 
-        // Step 2: Skip API key configuration (click Next with empty fields)
+        // Step 2: Next with empty fields asks once whether to go on without an account.
+        // The question is a TYPO3 modal, rendered in the main frame.
+        $I->see('With a free account');
+        $I->see('Without an account');
         $I->executeJS('document.querySelector(".cf-next-btn").click()');
+        $I->switchToMainFrame();
+        $I->waitForElementVisible('.t3js-modal button[name="continue"]', 10);
+        $I->click('.t3js-modal button[name="continue"]');
+        $I->waitForElementNotVisible('.t3js-modal', 10);
+        $I->switchToContentFrame();
         $I->wait(1);
 
         // Step 3: Click Install Presets to trigger data import from API

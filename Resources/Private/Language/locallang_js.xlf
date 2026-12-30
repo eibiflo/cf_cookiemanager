@@ -17,13 +17,25 @@
 
 			<!-- ==================== Install / onboarding wizard ==================== -->
 			<trans-unit id="js.install.apiValidateFailed" resname="js.install.apiValidateFailed">
-				<source>Failed to validate API credentials. Please check your settings or potential firewall issues.</source>
+				<source>Could not check the Project ID and API secret. Check both values and whether this server can reach the platform.</source>
 			</trans-unit>
 			<trans-unit id="js.install.apiValidationErrorTitle" resname="js.install.apiValidationErrorTitle">
-				<source>API Validation Error</source>
+				<source>Connection check failed</source>
 			</trans-unit>
 			<trans-unit id="js.install.apiValidationErrorMsg" resname="js.install.apiValidationErrorMsg">
-				<source>An error occurred while validating the API credentials. Please try again.</source>
+				<source>The Project ID and API secret could not be checked. Please try again.</source>
+			</trans-unit>
+			<trans-unit id="js.install.noAccount.title" resname="js.install.noAccount.title">
+				<source>Continue without an account?</source>
+			</trans-unit>
+			<trans-unit id="js.install.noAccount.message" resname="js.install.noAccount.message">
+				<source>Scans then cover up to 10 pages and only check before consent. You can add the Project ID and API secret later in the site settings.</source>
+			</trans-unit>
+			<trans-unit id="js.install.noAccount.back" resname="js.install.noAccount.back">
+				<source>Back</source>
+			</trans-unit>
+			<trans-unit id="js.install.noAccount.continue" resname="js.install.noAccount.continue">
+				<source>Continue without account</source>
 			</trans-unit>
 			<trans-unit id="js.install.successTitle" resname="js.install.successTitle">
 				<source>Installation successful</source>
