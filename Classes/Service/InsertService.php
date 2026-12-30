@@ -265,6 +265,11 @@ final class InsertService
             $apiFieldName = $this->fieldMappingService->getApiFieldName($apiField);
             $value = $changes[$apiFieldName] ?? '';
 
+            // The changes are posted as form data, an empty value of the API arrives as the string "null"
+            if ($value === 'null') {
+                $value = '';
+            }
+
             // Apply transformations for special fields
             if ($this->fieldMappingService->hasSpecialHandling($apiField)) {
                 $value = $this->transformationService->transformApiValueToLocal($value, $apiField);
