@@ -118,7 +118,7 @@
 				<source>Not found on API, maybe removed or manually created by hand in your Configuration</source>
 			</trans-unit>
 			<trans-unit id="js.updateCheck.lifetimes" resname="js.updateCheck.lifetimes">
-				<source>%s cookie entries have no lifetime yet, so the banner cannot show it (all languages).</source>
+				<source>%s cookie entries have no lifetime or storage type yet, so the banner cannot show it (all languages).</source>
 			</trans-unit>
 			<trans-unit id="js.updateCheck.fillLifetimes" resname="js.updateCheck.fillLifetimes">
 				<source>Fill in all lifetimes</source>

@@ -80,6 +80,11 @@ class Cookie extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     protected string $lifetimeText = '';
 
     /**
+     * "cookie", "local" (Local Storage) or "session" (Session Storage), empty when it is not known
+     */
+    protected string $storageType = '';
+
+    /**
      * isRegex
      *
      * @var bool
@@ -265,6 +270,16 @@ class Cookie extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     public function setLifetimeText(string $lifetimeText): void
     {
         $this->lifetimeText = $lifetimeText;
+    }
+
+    public function getStorageType(): string
+    {
+        return $this->storageType;
+    }
+
+    public function setStorageType(string $storageType): void
+    {
+        $this->storageType = $storageType;
     }
 
     /**

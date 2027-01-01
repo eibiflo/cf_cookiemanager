@@ -16,6 +16,7 @@ use CodingFreaks\CfCookiemanager\Utility\CookieLifetimeUtility;
  * - HTML tag stripping
  * - Line break normalization
  * - Cookie lifetimes in seconds
+ * - Storage types (cookie, Local Storage, Session Storage)
  *
  * Extracted from ComparisonService for better separation of concerns.
  */
@@ -30,6 +31,7 @@ final class TransformationService
     private const SPECIAL_STRIP_TAGS = 'strip-tags';
     private const SPECIAL_NORMALIZE_LINE_BREAKS = 'normalize-line-breaks';
     private const SPECIAL_LIFETIME = 'lifetime';
+    private const SPECIAL_STORAGE_TYPE = 'storage-type';
 
     /**
      * Normalizes line breaks in the given string.
@@ -70,6 +72,7 @@ final class TransformationService
             self::SPECIAL_STRIP_TAGS => $this->handleStripTags($localValue),
             self::SPECIAL_NORMALIZE_LINE_BREAKS => $this->handleNormalizeLineBreaks($localValue, $apiValue),
             self::SPECIAL_LIFETIME => $this->handleLifetime($localValue, $apiValue),
+            self::SPECIAL_STORAGE_TYPE => $this->handleStorageType($localValue, $apiValue),
             default => false,
         };
     }
@@ -221,6 +224,24 @@ final class TransformationService
     }
 
     /**
+     * Makes two storage types equal unless both sides know a different one, as for the lifetime.
+     *
+     * @param mixed &$localValue The local value
+     * @param mixed &$apiValue The API value
+     * @return bool True if both count as equal
+     */
+    private function handleStorageType(mixed &$localValue, mixed &$apiValue): bool
+    {
+        $localValue = CookieLifetimeUtility::normalizeStorageType($localValue);
+        $apiValue = CookieLifetimeUtility::normalizeStorageType($apiValue);
+
+        if ($localValue === '' || $apiValue === '') {
+            $apiValue = $localValue;
+        }
+        return $localValue === $apiValue;
+    }
+
+    /**
      * Normalizes a boolean flag coming back from the backend module.
      *
      * The module posts the API value as form data, so a JSON boolean arrives as
@@ -262,6 +283,7 @@ final class TransformationService
             // The module posts JSON booleans as form data, so false arrives as "false"
             self::SPECIAL_INT_TO_BOOL => $this->normalizeFlagForStorage($value),
             self::SPECIAL_LIFETIME => CookieLifetimeUtility::normalize($value),
+            self::SPECIAL_STORAGE_TYPE => CookieLifetimeUtility::normalizeStorageType($value),
             default => $value,
         };
     }

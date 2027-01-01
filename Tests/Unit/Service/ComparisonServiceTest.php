@@ -580,4 +580,38 @@ final class ComparisonServiceTest extends UnitTestCase
         self::assertSame($expected, array_intersect_key($changed, ['lifetime' => true]));
         self::assertSame($changed === [], $this->comparisonService->compareRecords($cookie, $apiRecord, 'cookie'));
     }
+
+    public static function storageTypeProvider(): array
+    {
+        return [
+            'same type' => ['local', ['storage_type' => 'local'], []],
+            'a cookie, not set locally' => ['', ['storage_type' => 'cookie'], []],
+            'missing locally, filled in with one click instead' => ['', ['storage_type' => 'local'], []],
+            'the API does not know it' => ['local', ['storage_type' => null], []],
+            'a platform from before the field' => ['session', [], []],
+            'changed' => ['local', ['storage_type' => 'session'], ['storageType' => ['local' => 'local', 'api' => 'session']]],
+            'set to cookie by hand' => ['cookie', ['storage_type' => 'local'], ['storageType' => ['local' => 'cookie', 'api' => 'local']]],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('storageTypeProvider')]
+    public function aStorageTypeIsOnlyAChangeWhenBothSidesKnowADifferentOne(string $storageType, array $api, array $expected): void
+    {
+        $cookie = new Cookie();
+        $cookie->setName('testCookie');
+        $cookie->setServiceIdentifier('testService');
+        $cookie->setPath('/');
+        $cookie->setStorageType($storageType);
+        $cookie->_memorizeCleanState();
+
+        $apiRecord = $api + [
+            'name' => 'testCookie', 'http_only' => 0, 'domain' => '', 'secure' => 0, 'path' => '/',
+            'description' => '', 'is_regex' => false, 'service_identifier' => 'testService', 'expiry' => null,
+        ];
+        $changed = $this->comparisonService->getChangedFields($cookie, $apiRecord, $this->fieldMappingService->getFieldMapping('cookie'));
+
+        self::assertSame($expected, array_intersect_key($changed, ['storageType' => true]));
+        self::assertSame($changed === [], $this->comparisonService->compareRecords($cookie, $apiRecord, 'cookie'));
+    }
 }

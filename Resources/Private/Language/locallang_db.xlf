@@ -31,7 +31,7 @@
 				<source>Lifetime in seconds</source>
 			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.lifetime.description" resname="tx_cfcookiemanager_domain_model_cookie.lifetime.description">
-				<source>How long the cookie is stored. The banner shows it as text, for example "6 months". 0 is a session cookie. Leave it unset when the lifetime is not known, the banner then leaves the line out.</source>
+				<source>How long the cookie is stored. The banner shows it as text, for example "6 months". 0 is a session cookie. Leave it unset when the lifetime is not known, the banner then shows "Not specified".</source>
 			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.lifetime.session" resname="tx_cfcookiemanager_domain_model_cookie.lifetime.session">
 				<source>Session</source>
@@ -56,6 +56,24 @@
 			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.lifetime_text.description" resname="tx_cfcookiemanager_domain_model_cookie.lifetime_text.description">
 				<source>Optional, shown in the banner instead of the calculated lifetime, for example "until logout". Can be translated.</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.storage_type" resname="tx_cfcookiemanager_domain_model_cookie.storage_type">
+				<source>Stored as</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.storage_type.description" resname="tx_cfcookiemanager_domain_model_cookie.storage_type.description">
+				<source>Whether the entry is a cookie or lies in the Web Storage of the browser. Web Storage has no lifetime of its own: the banner shows "Until deleted" for Local Storage and "Until the tab is closed" for Session Storage, and names the storage.</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.storage_type.unset" resname="tx_cfcookiemanager_domain_model_cookie.storage_type.unset">
+				<source>Not set (shown as a cookie)</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.storage_type.cookie" resname="tx_cfcookiemanager_domain_model_cookie.storage_type.cookie">
+				<source>Cookie</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.storage_type.local" resname="tx_cfcookiemanager_domain_model_cookie.storage_type.local">
+				<source>Local Storage</source>
+			</trans-unit>
+			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.storage_type.session" resname="tx_cfcookiemanager_domain_model_cookie.storage_type.session">
+				<source>Session Storage</source>
 			</trans-unit>
 			<trans-unit id="tx_cfcookiemanager_domain_model_cookie.is_regex" resname="tx_cfcookiemanager_domain_model_cookie.is_regex">
 				<source>Is Regex</source>

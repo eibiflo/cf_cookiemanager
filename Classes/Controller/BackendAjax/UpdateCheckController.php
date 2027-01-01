@@ -145,7 +145,7 @@ final class UpdateCheckController
             $apiCookies = $mappingArray['api']['cookie'];
         }
 
-        // Over all languages at once, the API sends the same lifetime for each of them
+        // Over all languages at once, the API sends the same lifetime and storage type for each of them
         $missingLifetimes = $this->cookieLifetimeImportService->countMissing((int)$storageUid, $apiCookies);
 
 
@@ -237,7 +237,7 @@ final class UpdateCheckController
 
 
     /**
-     * Fills in the lifetime of every cookie that has none, in all languages.
+     * Fills in the lifetime and the storage type of every cookie that has none, in all languages.
      *
      * @param ServerRequestInterface $request The server request with "storageUid" and "endPointURL"
      * @return ResponseInterface The number of changed records or an error

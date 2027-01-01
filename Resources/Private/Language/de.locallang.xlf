@@ -71,6 +71,30 @@
                  <source>%d years</source>
                  <target>%d Jahre</target>
              </trans-unit>
+             <trans-unit id="frontend_cookie_lifetime_unknown" resname="frontend_cookie_lifetime_unknown">
+                 <source>Not specified</source>
+                 <target>Keine Angabe</target>
+             </trans-unit>
+             <trans-unit id="frontend_cookie_lifetime_local" resname="frontend_cookie_lifetime_local">
+                 <source>Until deleted</source>
+                 <target>Bis zur Löschung</target>
+             </trans-unit>
+             <trans-unit id="frontend_cookie_lifetime_tab" resname="frontend_cookie_lifetime_tab">
+                 <source>Until the tab is closed</source>
+                 <target>Bis der Tab geschlossen wird</target>
+             </trans-unit>
+             <trans-unit id="frontend_cookie_storage" resname="frontend_cookie_storage">
+                 <source>Type</source>
+                 <target>Art</target>
+             </trans-unit>
+             <trans-unit id="frontend_cookie_storage_local" resname="frontend_cookie_storage_local">
+                 <source>Local Storage</source>
+                 <target>Local Storage</target>
+             </trans-unit>
+             <trans-unit id="frontend_cookie_storage_session" resname="frontend_cookie_storage_session">
+                 <source>Session Storage</source>
+                 <target>Session Storage</target>
+             </trans-unit>
              <trans-unit id="frontend_cookie_domain" xml:space="preserve">
                  <source>Domain</source>
                  <target>Domain</target>

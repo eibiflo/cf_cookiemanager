@@ -285,10 +285,11 @@ Cookie lifetime
 
 The cookie details in the banner show how long a cookie is stored.
 
-- :guilabel:`lifetime` The lifetime in seconds, filled in by the presets and the scan. The banner turns it into text, for example 15552000 into "6 months". 0 is a session cookie. Without a value the lifetime is not known, and the banner leaves the line out.
+- :guilabel:`lifetime` The lifetime in seconds, filled in by the presets and the scan. The banner turns it into text, for example 15552000 into "6 months". 0 is a session cookie. Without a value the lifetime is not known, and the banner shows "Not specified".
 - :guilabel:`lifetime_text` Optional text shown instead, for example "until logout". Each translation has its own.
+- :guilabel:`storage_type` Whether the entry is a cookie or lies in Local Storage or Session Storage, filled in by the presets. For Web Storage the banner names the storage and shows "Until deleted" or "Until the tab is closed" instead of :guilabel:`lifetime`.
 
-If preset cookies have no lifetime yet, the update check
+If preset cookies have no lifetime or storage type yet, the update check
 (:guilabel:`Administration`, :guilabel:`Check for Dataset API-Updates`) offers
 :guilabel:`Fill in all lifetimes`. It changes only cookies without a value, in all languages, and
 skips cookies excluded from updates.

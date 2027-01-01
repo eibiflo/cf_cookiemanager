@@ -86,4 +86,36 @@ final class InsertServiceTest extends UnitTestCase
         self::assertSame($expected, $data['lifetime']);
         self::assertArrayNotHasKey('expiry', $data);
     }
+
+    public static function storageTypeProvider(): array
+    {
+        return [
+            'Local Storage' => [['storage_type' => 'local'], 'local'],
+            'Session Storage' => [['storage_type' => 'session'], 'session'],
+            'a cookie' => [['storage_type' => 'cookie'], 'cookie'],
+            'unknown in JSON' => [['storage_type' => null], ''],
+            'unknown in form data' => [['storage_type' => 'null'], ''],
+            'not a type' => [['storage_type' => 'indexeddb'], ''],
+            'a platform from before the field' => [[], ''],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('storageTypeProvider')]
+    public function aNewCookieTakesItsStorageTypeFromTheApi(array $api, string $expected): void
+    {
+        $subject = new InsertService(
+            $this->createStub(SiteFinder::class),
+            new FieldMappingService(),
+            new TransformationService(),
+            $this->createStub(CookieServiceRepository::class),
+        );
+        $data = (new \ReflectionMethod($subject, 'buildInsertData'))->invoke(
+            $subject,
+            $api + ['name' => 'example', 'service_identifier' => 'example'],
+            'cookie'
+        );
+
+        self::assertSame($expected, $data['storage_type']);
+    }
 }

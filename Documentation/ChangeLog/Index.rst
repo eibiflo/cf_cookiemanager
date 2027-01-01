@@ -28,6 +28,8 @@ Version 2.3.0 - Content blocker and Google Consent Mode v2
 
 [FEATURE] Cookies have an optional, translatable text such as "until logout" that the banner shows instead of the calculated lifetime. See :ref:`cookie-lifetime`
 
+[FEATURE] The cookie details in the banner name entries in Local Storage and Session Storage, with "Until deleted" and "Until the tab is closed" as their lifetime. New field :guilabel:`Stored as`, filled in by the presets. See :ref:`cookie-lifetime`
+
 [TASK] EXT:dashboard is optional: without it the extension works, only the two widgets are missing #91
 
 [BUGFIX] The provider of a service matches whole host names: ``x.com`` no longer blocks ``box.com``, and an empty entry no longer blocks every address. If several services match, the most precise entry wins
@@ -36,7 +38,7 @@ Version 2.3.0 - Content blocker and Google Consent Mode v2
 
 [BUGFIX] The update check no longer writes the text "null" into empty fields of new services and cookies. Entries that already have it are offered as an update
 
-[BUGFIX] The banner shows the lifetime of a cookie as readable text ("30 minutes", "6 months", "Session") instead of a bare number, and preset cookies have a lifetime at all. An unknown lifetime is left out #90
+[BUGFIX] The banner shows the lifetime of a cookie as readable text ("30 minutes", "6 months", "Session") instead of a bare number, and preset cookies have a lifetime at all. An unknown lifetime reads "Not specified" #90
 
 [BUGFIX] Only HTML responses are rewritten, JSON and XML stay as they are
 
@@ -54,7 +56,7 @@ Update from 2.2
 #. Composer: if you use the Dashboard, run ``composer require typo3/cms-dashboard`` unless your project already requires it
 #. :guilabel:`Analyze Database Structure`: new fields for services, cookies, frontend settings and tracking
 #. Run the update check to get the new placeholder texts and the code before consent
-#. In the update check, click :guilabel:`Fill in all lifetimes`: preset cookies get the lifetime that was missing up to 2.2
+#. In the update check, click :guilabel:`Fill in all lifetimes`: preset cookies get the lifetime and the storage type that were missing up to 2.2. Until then the banner shows "Not specified"
 #. Clear all caches, with EXT:staticfilecache also the static files
 
 No migration is needed. Content blocker and Consent Mode stay off, the iframe placeholder looks as before. Changed without a switch:

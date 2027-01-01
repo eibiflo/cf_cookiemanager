@@ -264,6 +264,10 @@ final class FieldMappingService
                 'special' => 'lifetime',
                 'mapping' => 'expiry',
             ],
+            'storageType' => [
+                'special' => 'storage-type',
+                'mapping' => 'storage_type',
+            ],
         ];
     }
 }

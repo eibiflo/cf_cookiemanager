@@ -54,6 +54,24 @@
             <trans-unit id="frontend_cookie_lifetime_years" resname="frontend_cookie_lifetime_years">
                 <source>%d years</source>
             </trans-unit>
+            <trans-unit id="frontend_cookie_lifetime_unknown" resname="frontend_cookie_lifetime_unknown">
+                <source>Not specified</source>
+            </trans-unit>
+            <trans-unit id="frontend_cookie_lifetime_local" resname="frontend_cookie_lifetime_local">
+                <source>Until deleted</source>
+            </trans-unit>
+            <trans-unit id="frontend_cookie_lifetime_tab" resname="frontend_cookie_lifetime_tab">
+                <source>Until the tab is closed</source>
+            </trans-unit>
+            <trans-unit id="frontend_cookie_storage" resname="frontend_cookie_storage">
+                <source>Type</source>
+            </trans-unit>
+            <trans-unit id="frontend_cookie_storage_local" resname="frontend_cookie_storage_local">
+                <source>Local Storage</source>
+            </trans-unit>
+            <trans-unit id="frontend_cookie_storage_session" resname="frontend_cookie_storage_session">
+                <source>Session Storage</source>
+            </trans-unit>
             <trans-unit id="frontend_cookie_domain" resname="frontend_cookie_domain">
                 <source>Domain</source>
             </trans-unit>

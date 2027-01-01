@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CodingFreaks\CfCookiemanager\Service\Sync;
 
+use CodingFreaks\CfCookiemanager\Domain\Model\Cookie;
 use CodingFreaks\CfCookiemanager\Domain\Repository\CookieCartegoriesRepository;
 use CodingFreaks\CfCookiemanager\Domain\Repository\CookieFrontendRepository;
 use CodingFreaks\CfCookiemanager\Domain\Repository\CookieServiceRepository;
@@ -218,11 +219,13 @@ class ConfigSyncService
 
                     foreach ($service->getCookie() as $cookie) {
                         $cookiesOverlay = $this->cookieServiceRepository->getCookiesLanguageOverlay($cookie, $langId);
+                        $duration = self::buildDuration($cookiesOverlay, $cookie);
                         $cookies[] = [
                             'col1' => $cookiesOverlay->getName(),
                             'col2' => '',
                             'col3' => '',
                             'is_regex' => $cookiesOverlay->getIsRegex(),
+                            ...array_diff_key($duration, ['expiration' => true]),
                             'additional_information' => [
                                 'name' => [
                                     'title' => LocalizationUtility::translate('frontend_cookie_name', 'cf_cookiemanager'),
@@ -234,10 +237,7 @@ class ConfigSyncService
                                 ],
                                 'expiry' => [
                                     'title' => LocalizationUtility::translate('frontend_cookie_expiry', 'cf_cookiemanager'),
-                                    // The platform reads this number as days
-                                    'value' => CookieLifetimeUtility::days(
-                                        CookieLifetimeUtility::seconds($cookiesOverlay) ?? CookieLifetimeUtility::seconds($cookie)
-                                    ),
+                                    'value' => $duration['expiration'],
                                 ],
                                 'domain' => [
                                     'title' => LocalizationUtility::translate('frontend_cookie_domain', 'cf_cookiemanager'),
@@ -291,5 +291,31 @@ class ConfigSyncService
         }
 
         return $lang;
+    }
+
+    /**
+     * How long a cookie is stored, in the fields the platform reads.
+     *
+     * "expiration" is days, 0 for a session cookie and an empty string for "not known": the request
+     * is a form, which drops null. The two other fields are only sent when they say more, because
+     * the platform accepts a limited number of form fields.
+     *
+     * @param Cookie $cookie The cookie in the language of the banner
+     * @param Cookie $defaultCookie The cookie in the default language, for missing values
+     * @return array{expiration: int|string, storage_type?: string, expirationSeconds?: int}
+     */
+    private static function buildDuration(Cookie $cookie, Cookie $defaultCookie): array
+    {
+        $seconds = CookieLifetimeUtility::seconds($cookie) ?? CookieLifetimeUtility::seconds($defaultCookie);
+        $webStorage = CookieLifetimeUtility::webStorage($cookie, $defaultCookie);
+        $duration = ['expiration' => CookieLifetimeUtility::days($seconds) ?? ''];
+
+        if ($webStorage !== '') {
+            $duration['storage_type'] = $webStorage;
+        } elseif ($seconds !== null && $seconds % 86400 !== 0) {
+            $duration['expirationSeconds'] = $seconds;
+        }
+
+        return $duration;
     }
 }

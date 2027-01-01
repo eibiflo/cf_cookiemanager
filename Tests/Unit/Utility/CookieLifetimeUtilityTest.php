@@ -23,7 +23,7 @@ final class CookieLifetimeUtilityTest extends UnitTestCase
 {
     protected bool $resetSingletonInstances = true;
 
-    private function cookie(?int $lifetime, mixed $expiry = 0, string $description = '', string $domain = '', string $text = ''): Cookie
+    private function cookie(?int $lifetime, mixed $expiry = 0, string $description = '', string $domain = '', string $text = '', string $storageType = ''): Cookie
     {
         $cookie = new Cookie();
         $cookie->setLifetime($lifetime);
@@ -31,6 +31,7 @@ final class CookieLifetimeUtilityTest extends UnitTestCase
         $cookie->setDescription($description);
         $cookie->setDomain($domain);
         $cookie->setLifetimeText($text);
+        $cookie->setStorageType($storageType);
 
         return $cookie;
     }
@@ -40,11 +41,7 @@ final class CookieLifetimeUtilityTest extends UnitTestCase
      */
     private function useEnglishTexts(): void
     {
-        $xml = simplexml_load_file(__DIR__ . '/../../../Resources/Private/Language/locallang.xlf');
-        $texts = [];
-        foreach ($xml->file->body->{'trans-unit'} as $unit) {
-            $texts[(string)$unit['id']] = (string)$unit->source;
-        }
+        $texts = self::texts('locallang.xlf', 'source');
 
         $languageService = $this->createMock(LanguageService::class);
         // TYPO3 13 resolves the label through sL(), TYPO3 14 through translate(), which 13 does not have
@@ -65,6 +62,19 @@ final class CookieLifetimeUtilityTest extends UnitTestCase
         $cacheManager = $this->createMock(CacheManager::class);
         $cacheManager->method('getCache')->willReturn($runtimeCache);
         GeneralUtility::setSingletonInstance(CacheManager::class, $cacheManager);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function texts(string $file, string $element): array
+    {
+        $texts = [];
+        foreach (simplexml_load_file(__DIR__ . '/../../../Resources/Private/Language/' . $file)->file->body->{'trans-unit'} as $unit) {
+            $texts[(string)$unit['id']] = (string)$unit->{$element};
+        }
+
+        return $texts;
     }
 
     public static function secondsProvider(): array
@@ -127,9 +137,51 @@ final class CookieLifetimeUtilityTest extends UnitTestCase
     }
 
     #[Test]
-    public function labelIsEmptyForAnUnknownLifetime(): void
+    public function labelSaysThatALifetimeIsNotSpecified(): void
     {
-        self::assertSame('', CookieLifetimeUtility::label($this->cookie(null), $this->cookie(null)));
+        $this->useEnglishTexts();
+
+        self::assertSame('Not specified', CookieLifetimeUtility::label($this->cookie(null), $this->cookie(null)));
+    }
+
+    public static function storageTypeProvider(): array
+    {
+        return [
+            'Local Storage' => ['local', null, 'Until deleted', 'Local Storage'],
+            'Local Storage, whatever the number says' => ['local', 2592000, 'Until deleted', 'Local Storage'],
+            'Session Storage' => ['session', null, 'Until the tab is closed', 'Session Storage'],
+            'a cookie' => ['cookie', 0, 'Session', ''],
+            'not set' => ['', 1800, '30 minutes', ''],
+            'not a type' => ['indexeddb', 1800, '30 minutes', ''],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('storageTypeProvider')]
+    public function webStorageHasItsOwnLifetimeAndItsOwnName(string $storageType, ?int $lifetime, string $label, string $name): void
+    {
+        $this->useEnglishTexts();
+        $cookie = $this->cookie($lifetime, storageType: $storageType);
+
+        self::assertSame($label, CookieLifetimeUtility::label($cookie));
+        self::assertSame($name, CookieLifetimeUtility::storageName($cookie));
+    }
+
+    #[Test]
+    public function aTranslationWithoutAStorageTypeTakesItFromTheDefaultLanguage(): void
+    {
+        $this->useEnglishTexts();
+        $default = $this->cookie(null, storageType: 'local');
+
+        self::assertSame('Until deleted', CookieLifetimeUtility::label($this->cookie(null), $default));
+        self::assertSame('Local Storage', CookieLifetimeUtility::storageName($this->cookie(null), $default));
+    }
+
+    #[Test]
+    public function labelPrefersTheTextOverTheStorageType(): void
+    {
+        self::assertSame('1 year', CookieLifetimeUtility::label($this->cookie(null, text: '1 year', storageType: 'local')));
+        self::assertSame('6 Monate', CookieLifetimeUtility::label($this->cookie(null, '6 Monate', storageType: 'local')));
     }
 
     #[Test]
@@ -169,10 +221,35 @@ final class CookieLifetimeUtilityTest extends UnitTestCase
     #[Test]
     public function daysAreRoundedUpBecauseZeroMeansSession(): void
     {
-        self::assertSame(0, CookieLifetimeUtility::days(null));
+        self::assertNull(CookieLifetimeUtility::days(null));
         self::assertSame(0, CookieLifetimeUtility::days(0));
         self::assertSame(1, CookieLifetimeUtility::days(1800));
         self::assertSame(180, CookieLifetimeUtility::days(15551999));
+    }
+
+    /**
+     * The same words as the banner of the CookieAPI platform, see "cookieDeclaration" in its texts.
+     */
+    public static function platformWordingProvider(): array
+    {
+        return [
+            ['locallang.xlf', 'source', ['Not specified', 'Until deleted', 'Until the tab is closed', 'Local Storage', 'Session Storage']],
+            ['de.locallang.xlf', 'target', ['Keine Angabe', 'Bis zur Löschung', 'Bis der Tab geschlossen wird', 'Local Storage', 'Session Storage']],
+            ['da.locallang.xlf', 'target', ['Ikke angivet', 'Indtil sletning', 'Indtil fanen lukkes', 'Local Storage', 'Session Storage']],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('platformWordingProvider')]
+    public function theTextsMatchTheBannerOfThePlatform(string $file, string $element, array $expected): void
+    {
+        $texts = self::texts($file, $element);
+
+        self::assertSame($expected, array_map(
+            static fn(string $key): string => $texts['frontend_cookie_' . $key] ?? '',
+            ['lifetime_unknown', 'lifetime_local', 'lifetime_tab', 'storage_local', 'storage_session']
+        ));
+        self::assertNotEmpty($texts['frontend_cookie_storage'] ?? '');
     }
 
     /**
@@ -181,12 +258,8 @@ final class CookieLifetimeUtilityTest extends UnitTestCase
     #[Test]
     public function everyTranslationHasAllUnits(): void
     {
-        $directory = __DIR__ . '/../../../Resources/Private/Language/';
         foreach (['locallang.xlf' => 'source', 'de.locallang.xlf' => 'target', 'da.locallang.xlf' => 'target'] as $file => $element) {
-            $units = [];
-            foreach (simplexml_load_file($directory . $file)->file->body->{'trans-unit'} as $unit) {
-                $units[(string)$unit['id']] = (string)$unit->{$element};
-            }
+            $units = self::texts($file, $element);
             self::assertNotEmpty($units['frontend_cookie_lifetime_session'] ?? '', $file);
             foreach (['second', 'minute', 'hour', 'day', 'month', 'year'] as $name) {
                 self::assertStringStartsWith('%d ', $units['frontend_cookie_lifetime_' . $name] ?? '', $file . ' ' . $name);

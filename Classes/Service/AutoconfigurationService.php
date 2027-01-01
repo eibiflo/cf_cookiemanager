@@ -587,6 +587,7 @@ class AutoconfigurationService
                     'path' => (string)$cookie['path'],
                     'expiry' => (int)$cookie['expiry'],
                     'lifetime' => $cookie['lifetime'] !== null ? (int)$cookie['lifetime'] : null,
+                    'storage_type' => (string)$cookie['storage_type'],
                     'description' => (string)$cookie['description'],
                     'service_identifier' => (string)$cookie['service_identifier'],
                     'http_only' => (int)$cookie['http_only'],

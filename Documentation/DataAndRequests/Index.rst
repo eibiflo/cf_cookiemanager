@@ -129,7 +129,7 @@ server needs outgoing HTTPS access to ``{end_point}``.
 ``api_secret`` (also as header ``x-api-key``) and your banner configuration: the banner
 settings (cookie name, revision, lifetime, path, autorun, force consent, layout), and per
 language the banner texts, categories, services (name, description, identifier, provider,
-category) and cookies (name, regex flag, lifetime, domain, path, secure flag, description,
+category) and cookies (name, regex flag, lifetime, storage type, domain, path, secure flag, description,
 and the service name linked to its :guilabel:`DSGVO Link` as provider). It
 contains no visitor data. The platform uses it to compare its scan results with what your
 banner declares.
